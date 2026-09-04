@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { getDatabase } from "virtual:santa-db";
 import { runAfterResponse } from "../../lib/defer.ts";
 import { emailConfigured, organizerLinkMessage, sendAll } from "../../lib/email.ts";
+import { rateLimited } from "../../lib/rate/guard.ts";
 
 export const prerender = false;
 
@@ -16,6 +17,10 @@ export const prerender = false;
  * organised an exchange here, which is not something a stranger should learn.
  */
 export const POST: APIRoute = async ({ request, locals, url }) => {
+  // Unauthenticated and it sends mail, so this is the easiest endpoint to abuse.
+  const limited = await rateLimited(request, "email");
+  if (limited) return limited;
+
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;

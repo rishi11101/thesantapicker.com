@@ -175,29 +175,101 @@ export async function updateEvent(
     .run();
 }
 
-/**
- * Replace the assignments in place.
- *
- * Reveal tokens are deliberately left alone: a redraw is usually "someone
- * dropped out", and reissuing everyone's link would mean re-sending every
- * message. The organizer is warned that already-revealed matches are now wrong.
- */
-export async function replaceAssignments(
+/** Current draw as giver position -> receiver position. */
+export async function getAssignments(
   db: SantaDatabase,
   eventId: string,
-  assignments: readonly number[],
+): Promise<Map<number, number>> {
+  const { results } = await db
+    .prepare(
+      `SELECT position, receiver_position
+         FROM participants
+        WHERE event_id = ? AND receiver_position IS NOT NULL`,
+    )
+    .bind(eventId)
+    .all<{ position: number; receiver_position: number }>();
+
+  return new Map(results.map((row) => [row.position, row.receiver_position]));
+}
+
+/**
+ * Write assignments back.
+ *
+ * Keyed by position rather than array index, because removing a participant
+ * leaves permanent gaps in the position sequence — an index-based version
+ * silently corrupts the draw the first time someone is removed.
+ *
+ * `resetRevealedFor` is deliberately narrow: only people whose giftee actually
+ * changed get their reveal state cleared. After a one-person splice that is a
+ * single participant, so everyone else keeps the match they already opened.
+ *
+ * Reveal tokens are never reissued — links already sent must keep working.
+ */
+export async function applyAssignments(
+  db: SantaDatabase,
+  eventId: string,
+  assignments: ReadonlyMap<number, number>,
+  resetRevealedFor: readonly number[],
 ): Promise<void> {
+  const reset = new Set(resetRevealedFor);
+
   await db.batch(
-    assignments.map((receiver, giver) =>
+    [...assignments].map(([giver, receiver]) =>
       db
         .prepare(
-          `UPDATE participants
-              SET receiver_position = ?, revealed_at = NULL
-            WHERE event_id = ? AND position = ?`,
+          reset.has(giver)
+            ? `UPDATE participants SET receiver_position = ?, revealed_at = NULL
+                WHERE event_id = ? AND position = ?`
+            : `UPDATE participants SET receiver_position = ?
+                WHERE event_id = ? AND position = ?`,
         )
         .bind(receiver, eventId, giver),
     ),
   );
+}
+
+/** Positions are never reused, so the next one is always one past the highest. */
+export async function nextPosition(db: SantaDatabase, eventId: string): Promise<number> {
+  const row = await db
+    .prepare(`SELECT COALESCE(MAX(position), -1) AS highest FROM participants WHERE event_id = ?`)
+    .bind(eventId)
+    .first<{ highest: number }>();
+  return (row?.highest ?? -1) + 1;
+}
+
+export async function insertParticipant(
+  db: SantaDatabase,
+  eventId: string,
+  participant: { position: number; name: string; email: string | null; token: string },
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO participants (event_id, position, name, email, token)
+       VALUES (?, ?, ?, ?, ?)`,
+    )
+    .bind(eventId, participant.position, participant.name, participant.email, participant.token)
+    .run();
+}
+
+/**
+ * Remove one participant and any exclusion rule that mentioned them — a rule
+ * about someone who has left would otherwise silently constrain future redraws.
+ */
+export async function deleteParticipant(
+  db: SantaDatabase,
+  eventId: string,
+  position: number,
+): Promise<void> {
+  await db.batch([
+    db
+      .prepare(`DELETE FROM participants WHERE event_id = ? AND position = ?`)
+      .bind(eventId, position),
+    db
+      .prepare(
+        `DELETE FROM exclusions WHERE event_id = ? AND (a_position = ? OR b_position = ?)`,
+      )
+      .bind(eventId, position, position),
+  ]);
 }
 
 export async function deleteEvent(db: SantaDatabase, eventId: string): Promise<void> {

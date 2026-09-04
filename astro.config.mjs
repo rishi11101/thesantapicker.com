@@ -51,6 +51,11 @@ const databaseModule = fileURLToPath(
   new URL(useCloudflare ? "./src/lib/db/cf.ts" : "./src/lib/db/local.ts", import.meta.url),
 );
 
+/** Same swap for rate limiting: Cloudflare's binding, or an in-memory window. */
+const rateLimitModule = fileURLToPath(
+  new URL(useCloudflare ? "./src/lib/rate/cf.ts" : "./src/lib/rate/local.ts", import.meta.url),
+);
+
 export default defineConfig({
   site: "https://thesantapicker.com",
 
@@ -104,6 +109,7 @@ export default defineConfig({
     resolve: {
       alias: {
         "virtual:santa-db": databaseModule,
+        "virtual:santa-ratelimit": rateLimitModule,
       },
     },
   },

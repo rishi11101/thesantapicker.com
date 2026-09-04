@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getDatabase } from "virtual:santa-db";
 import { runAfterResponse } from "../../lib/defer.ts";
+import { rateLimited } from "../../lib/rate/guard.ts";
 import { organizerLinkMessage, sendAll } from "../../lib/email.ts";
 import { createEvent, DrawImpossibleError } from "../../lib/events.ts";
 import { validateDrawRequest } from "../../lib/validate.ts";
@@ -19,6 +20,10 @@ function json(body: unknown, status: number): Response {
 }
 
 export const POST: APIRoute = async ({ request, locals, url }) => {
+  // Checked before parsing: each event costs ~12 D1 writes out of 100k/day.
+  const limited = await rateLimited(request, "draw");
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();

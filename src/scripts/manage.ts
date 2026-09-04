@@ -5,6 +5,18 @@
  * modal is easy to dismiss by reflex, and this keeps the warning specific about
  * what is about to happen.
  */
+interface RosterChange {
+  sent: number;
+  attempted: number;
+  /** "everyone" when a splice was impossible and the group had to be redrawn. */
+  changed?: string;
+  /** Names whose giftee moved, when only a few people were affected. */
+  changedNames?: string[];
+}
+
+/** Survives the reload that follows adding or removing someone. */
+const NOTE_KEY = "santapicker:roster-note";
+
 const root = document.querySelector<HTMLElement>("[data-manage]");
 if (root) setup(root);
 
@@ -56,6 +68,75 @@ function setup(root: HTMLElement) {
     if (result) setTimeout(() => (emailAll.textContent = original), 4000);
   });
 
+  // ------------------------------------------------ add / remove a person
+  const rosterNote = root.querySelector<HTMLElement>("[data-roster-note]");
+
+  function reportRosterChange(result: RosterChange, verb: string, who: string) {
+    // Say exactly who has to look again. "Some matches changed" would leave the
+    // organizer with no idea who to message.
+    const detail =
+      result.changed === "everyone"
+        ? "That needed a full redraw, so everyone's match changed — ask them all to check again."
+        : result.changedNames && result.changedNames.length > 0
+          ? `${result.changedNames.join(", ")} now has a different person — ask them to check their link again.`
+          : "Nobody else's match changed.";
+    // Stashed rather than shown: both callers reload immediately afterwards, so
+    // rendering it here would flash it away before it could be read.
+    try {
+      sessionStorage.setItem(NOTE_KEY, `${who} ${verb}. ${detail}`);
+    } catch {
+      /* private mode: the note is a nicety, not worth failing over */
+    }
+  }
+
+  // Show and clear a note left by the previous page load.
+  if (rosterNote) {
+    try {
+      const carried = sessionStorage.getItem(NOTE_KEY);
+      if (carried) {
+        rosterNote.textContent = carried;
+        rosterNote.hidden = false;
+        sessionStorage.removeItem(NOTE_KEY);
+      }
+    } catch {
+      /* nothing to restore */
+    }
+  }
+
+  const addForm = root.querySelector<HTMLFormElement>("[data-add-person]");
+  addForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const nameInput = root.querySelector<HTMLInputElement>("[data-add-name]");
+    const emailInput = root.querySelector<HTMLInputElement>("[data-add-email]");
+    const name = nameInput?.value.trim();
+    if (!name) return;
+
+    const button = addForm.querySelector("button");
+    if (button) button.disabled = true;
+
+    const result = await sendJson({
+      action: "add-participant",
+      token,
+      name,
+      email: emailInput?.value.trim() || null,
+    });
+    if (button) button.disabled = false;
+
+    if (result) {
+      reportRosterChange(result, "added", name);
+      // The roster is server-rendered, so re-read it rather than trying to
+      // rebuild the row (and its share links) by hand.
+      window.location.reload();
+    }
+  });
+
+  for (const button of root.querySelectorAll<HTMLButtonElement>("[data-remove]")) {
+    button.addEventListener("click", () => {
+      const who = button.dataset.name ?? "That person";
+      askRemoval(Number(button.dataset.remove), who);
+    });
+  }
+
   // --------------------------------------------------------- save details
   const saveButton = root.querySelector<HTMLButtonElement>("[data-save]");
   const savedFlag = root.querySelector<HTMLElement>("[data-saved]");
@@ -91,9 +172,20 @@ function setup(root: HTMLElement) {
   const confirmText = root.querySelector<HTMLElement>("[data-confirm-text]");
   const confirmYes = root.querySelector<HTMLButtonElement>("[data-confirm-yes]");
   const confirmNo = root.querySelector<HTMLButtonElement>("[data-confirm-no]");
-  let pending: "redraw" | "delete" | null = null;
+  let pending: "redraw" | "delete" | "remove" | null = null;
+  let pendingPosition: number | null = null;
+  let removalName = "That person";
 
-  function ask(action: "redraw" | "delete", message: string) {
+  function askRemoval(position: number, who: string) {
+    pendingPosition = position;
+    removalName = who;
+    ask(
+      "remove",
+      `Remove ${who}? Their link stops working immediately, and whoever was gifting them gets a new person.`,
+    );
+  }
+
+  function ask(action: "redraw" | "delete" | "remove", message: string) {
     pending = action;
     if (confirmText) confirmText.textContent = message;
     if (confirmBox) confirmBox.hidden = false;
@@ -124,14 +216,20 @@ function setup(root: HTMLElement) {
     const action = pending;
     confirmYes.disabled = true;
 
-    const ok = await send({ action, token });
+    const removedName = removalName;
+    const result =
+      action === "remove"
+        ? await sendJson({ action: "remove-participant", token, position: pendingPosition })
+        : await sendJson({ action, token });
     confirmYes.disabled = false;
 
-    if (!ok) return;
+    if (!result) return;
+    if (action === "remove") reportRosterChange(result, "removed", removedName);
     if (confirmBox) confirmBox.hidden = true;
     pending = null;
+    pendingPosition = null;
 
-    // Both outcomes change what the page should show, so re-read it from the
+    // Every outcome changes what the page should show, so re-read it from the
     // server rather than trying to patch the DOM into the new truth.
     window.location.href = action === "delete" ? "/" : `${origin}/e/${token}`;
   });
@@ -146,9 +244,7 @@ function setup(root: HTMLElement) {
     return (await sendJson(payload)) !== null;
   }
 
-  async function sendJson(
-    payload: Record<string, unknown>,
-  ): Promise<{ sent: number; attempted: number } | null> {
+  async function sendJson(payload: Record<string, unknown>): Promise<RosterChange | null> {
     hide(errorBox);
     try {
       const response = await fetch("/api/event", {
@@ -156,12 +252,15 @@ function setup(root: HTMLElement) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const body = (await response.json()) as {
-        error?: string;
-        sent?: number;
-        attempted?: number;
-      };
-      if (response.ok) return { sent: body.sent ?? 0, attempted: body.attempted ?? 0 };
+      const body = (await response.json()) as Partial<RosterChange> & { error?: string };
+      if (response.ok) {
+        return {
+          sent: body.sent ?? 0,
+          attempted: body.attempted ?? 0,
+          changed: body.changed,
+          changedNames: body.changedNames,
+        };
+      }
       show(errorBox, body.error ?? "That didn't work. Please try again.");
       return null;
     } catch {

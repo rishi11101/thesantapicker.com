@@ -33,6 +33,15 @@
     }
   ],
 
+  // Abuse limits, per Cloudflare location. Keep in step with the fallback
+  // values in src/lib/rate/local.ts.
+  //   draw  - a real organizer runs one or two draws; 10/min kills scripts.
+  //   email - sending burns provider quota and sender reputation, so it is tighter.
+  "ratelimits": [
+    { "name": "DRAW_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "EMAIL_LIMITER", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } }
+  ],
+
   // Nightly purge of events past their 90-day life, served by scheduled() in
   // src/worker.ts. 03:20 UTC sits away from evening peaks in both IST and US.
   "triggers": {

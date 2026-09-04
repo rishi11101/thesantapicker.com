@@ -14,6 +14,11 @@ declare module "virtual:santa-db" {
  * @cloudflare/workers-types globally — those types replace the DOM globals that
  * the client scripts rely on.
  */
+declare module "virtual:santa-ratelimit" {
+  import type { RateLimiter } from "./lib/rate/types.ts";
+  export function getRateLimiter(): RateLimiter;
+}
+
 declare module "cloudflare:workers" {
   export const env: Record<string, unknown>;
 }

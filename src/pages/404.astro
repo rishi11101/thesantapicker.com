@@ -1,0 +1,136 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+/**
+ * Rendered on demand rather than prerendered, so the reveal and manage routes
+ * can `Astro.rewrite("/404")` into it — rewriting an on-demand route to a
+ * static one is forbidden.
+ *
+ * This is the most common error page on the site: links expire after 90 days,
+ * organizers delete exchanges, and people mistype URLs. It has to explain all
+ * three without knowing which happened — a deleted row looks identical to a
+ * wrong token.
+ */
+export const prerender = false;
+
+Astro.response.status = 404;
+Astro.response.statusText = "Not found";
+---
+
+<Layout title="Link not found — The Santa Picker" noindex>
+  <section class="page wrap">
+    <p class="mono eyebrow">404</p>
+    <h1>This link doesn't work</h1>
+    <p class="lede">
+      Nothing here — which usually means one of three things.
+    </p>
+
+    <ul class="reasons">
+      <li>
+        <strong>The link was mistyped or cut short.</strong> These links are long, and
+        chat apps sometimes break them across lines. Check you copied the whole thing.
+      </li>
+      <li>
+        <strong>The organizer deleted the exchange.</strong> Deleting removes every
+        private link with it, straight away.
+      </li>
+      <li>
+        <strong>It expired.</strong> Every exchange deletes itself 90 days after it was
+        created. That's deliberate — we don't keep your names and wishlists around
+        forever.
+      </li>
+    </ul>
+
+    <div class="actions">
+      <a class="btn btn-green" href="/">Start a new exchange</a>
+      <a class="btn btn-ghost" href="/recover">I lost my organizer link</a>
+    </div>
+
+    <p class="fineprint">
+      If you're a participant, ask whoever organised it to resend your link — they can
+      do that from their own page without redrawing.
+    </p>
+  </section>
+</Layout>
+
+<style>
+  .wrap {
+    max-width: 620px;
+    margin-inline: auto;
+    padding-top: clamp(28px, 6vw, 60px);
+  }
+
+  .eyebrow {
+    color: var(--red-600);
+  }
+
+  h1 {
+    margin-top: 8px;
+    font-size: clamp(28px, 5vw, 42px);
+  }
+
+  .lede {
+    margin-top: 12px;
+    color: var(--ink-muted);
+    font-size: 17px;
+  }
+
+  .reasons {
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  .reasons li {
+    padding: 14px 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .reasons strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--r-field);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .btn-green {
+    background: var(--green-900);
+    color: var(--ink-on-dark);
+  }
+
+  .btn-ghost {
+    background: none;
+    border: 1px solid color-mix(in oklch, var(--green-900) 18%, transparent);
+    color: var(--ink);
+  }
+
+  .fineprint {
+    margin-top: 20px;
+    color: var(--ink-faint);
+    font-size: 13px;
+  }
+</style>

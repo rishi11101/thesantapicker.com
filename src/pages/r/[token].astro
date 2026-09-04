@@ -19,14 +19,14 @@ export const prerender = false;
 const { token } = Astro.params;
 
 if (!looksLikeToken(token)) {
-  return new Response(null, { status: 404, statusText: "Not found" });
+  return Astro.rewrite("/404");
 }
 
 const db = getDatabase();
 const row = await getReveal(db, token);
 
 if (!row) {
-  return new Response(null, { status: 404, statusText: "Not found" });
+  return Astro.rewrite("/404");
 }
 
 // Guarded on NULL inside, so a revisit costs no write.

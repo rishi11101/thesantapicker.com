@@ -17,14 +17,14 @@ export const prerender = false;
 const { token } = Astro.params;
 
 if (!looksLikeToken(token)) {
-  return new Response(null, { status: 404, statusText: "Not found" });
+  return Astro.rewrite("/404");
 }
 
 const db = getDatabase();
 const event = await getEventByOrganizerToken(db, token);
 
 if (!event) {
-  return new Response(null, { status: 404, statusText: "Not found" });
+  return Astro.rewrite("/404");
 }
 
 const roster = await getRoster(db, event.id);
@@ -151,6 +151,16 @@ const revealAtLocal = event.reveal_at
                   </span>
                 </div>
                 <div class="person-actions">
+                  <button
+                    class="btn btn-ghost person-remove"
+                    type="button"
+                    data-remove={person.position}
+                    data-name={person.name}
+                    aria-label={`Remove ${person.name}`}
+                    title={`Remove ${person.name}`}
+                  >
+                    &times;
+                  </button>
                   <button class="btn btn-tertiary" type="button" data-copy={revealUrl}>
                     Copy link
                   </button>
@@ -176,6 +186,32 @@ const revealAtLocal = event.reveal_at
           })
         }
       </ul>
+      <form class="add-row" data-add-person>
+        <input
+          class="field"
+          data-add-name
+          type="text"
+          placeholder="Add someone who joined late"
+          maxlength="60"
+          autocomplete="off"
+          aria-label="Name of the person to add"
+          required
+        />
+        <input
+          class="field"
+          data-add-email
+          type="email"
+          placeholder="Email (optional)"
+          maxlength="254"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Their email, optional"
+        />
+        <button class="btn btn-tertiary" type="submit">Add</button>
+      </form>
+
+      {/* Names whose giftee moved — they need to look at their link again. */}
+      <p class="fineprint roster-note" data-roster-note role="status" hidden></p>
       <p class="fineprint" data-email-note role="status" hidden></p>
       <p class="fineprint">
         The link is what's secret — never the message. Nothing here reveals a match, so
@@ -380,6 +416,34 @@ const revealAtLocal = event.reveal_at
 
   .block {
     margin-top: var(--section-gap);
+  }
+
+  .add-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .add-row .field {
+    flex: 1 1 180px;
+    width: auto;
+  }
+
+  .person-remove {
+    padding: 0 12px;
+    color: var(--ink-faint);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .person-remove:hover {
+    color: var(--red-600);
+    border-color: var(--border-exclusion);
+  }
+
+  .roster-note {
+    color: var(--green-700);
   }
 
   .head-actions {
