@@ -13,18 +13,18 @@ import { astro, FetchState } from "astro/fetch";
 import { cf, finalize } from "@astrojs/cloudflare/fetch";
 import type { ExecutionContext, ScheduledController } from "@cloudflare/workers-types";
 import { purgeExpired } from "./lib/queries.ts";
-import { setRuntimeEnv } from "./lib/runtime-env.ts"; // TEMPORARY DIAGNOSTIC
+import { setWorkerEnv } from "./lib/worker-env.ts";
 import type { SantaDatabase } from "./lib/db/types.ts";
 
 interface Env {
   DB: SantaDatabase;
 }
 
-
-
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    setRuntimeEnv(env); // TEMPORARY DIAGNOSTIC — remove with src/pages/api/diag.ts
+    // Rate-limit bindings only exist on this env object, not on the one
+    // `cloudflare:workers` exposes — see src/lib/worker-env.ts.
+    setWorkerEnv(env);
     const state = new FetchState(request);
     const asset = await cf(state, env as never, ctx);
     if (asset) return asset;
@@ -40,6 +40,7 @@ export default {
    * the privacy claim would quietly become false.
    */
   async scheduled(_event: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
+    setWorkerEnv(env);
     const removed = await purgeExpired(env.DB, Math.floor(Date.now() / 1000));
     console.log(`purge: removed ${removed} expired event(s)`);
   },
