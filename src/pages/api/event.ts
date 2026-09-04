@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getDatabase } from "virtual:santa-db";
 import { draw, verifyAssignments } from "../../lib/draw.ts";
+import { emailConfigured, participantLinkMessage, sendAll } from "../../lib/email.ts";
 import { looksLikeToken } from "../../lib/tokens.ts";
 import {
   deleteEvent,
@@ -32,7 +33,7 @@ function text(value: unknown, max: number): string | null {
   return trimmed ? trimmed.slice(0, max) : null;
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, url }) => {
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -91,6 +92,33 @@ export const POST: APIRoute = async ({ request }) => {
 
       await replaceAssignments(db, event.id, result.assignments);
       return json({ ok: true }, 200);
+    }
+
+    case "email-participants": {
+      if (!emailConfigured()) {
+        return json({ error: "Email isn't set up on this site yet." }, 503);
+      }
+
+      const roster = await getRoster(db, event.id);
+      const withEmail = roster.filter((person) => person.email);
+      if (withEmail.length === 0) {
+        return json({ error: "Nobody has an email address on this list." }, 422);
+      }
+
+      // Awaited rather than deferred: the organizer clicked a button and is
+      // waiting to be told how many actually went out.
+      const sent = await sendAll(
+        withEmail.map((person) =>
+          participantLinkMessage(person.email as string, person.name, `${url.origin}/r/${person.token}`, {
+            groupName: event.group_name,
+            budget: event.budget,
+            currency: event.currency,
+            exchangeDate: event.exchange_date,
+          }),
+        ),
+      );
+
+      return json({ ok: true, sent, attempted: withEmail.length }, 200);
     }
 
     case "delete": {

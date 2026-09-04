@@ -1,0 +1,166 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+// Prerendered: this page is a form, and the lookup happens at /api/recover.
+---
+
+<Layout
+  title="Lost your organizer link? — The Santa Picker"
+  description="Get your Secret Santa organizer link emailed back to you."
+>
+  <section class="page wrap">
+    <h1>Lost your organizer link?</h1>
+    <p class="lede">
+      If you gave us your email when you set up the exchange, we'll send the link again.
+    </p>
+
+    <form class="form" data-recover>
+      <label class="label" for="recover-email">Your email</label>
+      <div class="row">
+        <input
+          class="field"
+          id="recover-email"
+          data-recover-email
+          type="email"
+          required
+          autocomplete="email"
+          spellcheck="false"
+          maxlength="254"
+          placeholder="you@example.com"
+        />
+        <button class="btn" type="submit">Send my link</button>
+      </div>
+      <p class="result" data-recover-result role="status" hidden></p>
+    </form>
+
+    <div class="note">
+      <h2>If you didn't give an email</h2>
+      <p>
+        Then there's no way for us to prove the exchange is yours, so we can't recover it —
+        that's the trade-off for not making anyone sign up. Ask anyone in the group to send
+        you their reveal link and start a new exchange, or check your browser history for a
+        <code>/e/</code> address.
+      </p>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-recover]");
+  const input = document.querySelector<HTMLInputElement>("[data-recover-email]");
+  const result = document.querySelector<HTMLElement>("[data-recover-result]");
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!input || !result) return;
+
+    const button = form.querySelector("button");
+    if (button) button.disabled = true;
+
+    try {
+      const response = await fetch("/api/recover", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: input.value.trim() }),
+      });
+      const body = (await response.json()) as { message?: string; error?: string };
+      // The success message is intentionally the same whether or not the address
+      // matched anything, so this page can't be used to probe for accounts.
+      result.textContent =
+        body.message ?? body.error ?? "Something went wrong. Please try again.";
+      result.hidden = false;
+    } catch {
+      result.textContent = "Couldn't reach the server. Check your connection.";
+      result.hidden = false;
+    }
+
+    if (button) button.disabled = false;
+  });
+</script>
+
+<style>
+  .wrap {
+    max-width: 620px;
+    margin-inline: auto;
+    padding-top: clamp(28px, 6vw, 56px);
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 42px);
+  }
+
+  .lede {
+    margin-top: 12px;
+    color: var(--ink-muted);
+    font-size: 17px;
+  }
+
+  .form {
+    margin-top: 24px;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .field {
+    flex: 1 1 220px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 0 14px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border-field);
+    border-radius: var(--r-field);
+    color: var(--ink);
+  }
+
+  .btn {
+    min-height: 50px;
+    padding: 0 20px;
+    background: var(--green-900);
+    border: 0;
+    border-radius: var(--r-field);
+    color: var(--ink-on-dark);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .result {
+    margin-top: 12px;
+    color: var(--green-700);
+    font-size: 14px;
+  }
+
+  .note {
+    margin-top: 34px;
+    padding: 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+  }
+
+  .note h2 {
+    font-size: 17px;
+  }
+
+  .note p {
+    margin-top: 8px;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+</style>

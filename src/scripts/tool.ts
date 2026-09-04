@@ -16,6 +16,7 @@ interface Draft {
   step: 1 | 2 | 3;
   people: Person[];
   groupName: string;
+  organizerEmail: string;
   budget: string;
   currency: string;
   date: string;
@@ -55,6 +56,7 @@ function setup(root: HTMLElement) {
   const countLabel = $<HTMLElement>("[data-count]");
 
   const groupNameInput = $<HTMLInputElement>("[data-group-name]");
+  const organizerEmailInput = $<HTMLInputElement>("[data-organizer-email]");
   const budgetChips = all<HTMLButtonElement>("[data-budget], [data-budget-other]");
   const budgetDisplay = $<HTMLElement>("[data-budget-display]");
   const budgetOtherRow = $<HTMLElement>("[data-budget-other-row]");
@@ -172,6 +174,7 @@ function setup(root: HTMLElement) {
 
   function renderRules() {
     groupNameInput.value = state.groupName;
+    organizerEmailInput.value = state.organizerEmail;
     dateInput.value = state.date;
     dateDisplay.textContent = state.date ? formatDate(state.date) : "Not set";
     currencySelect.value = state.currency;
@@ -364,6 +367,7 @@ function setup(root: HTMLElement) {
           budget: state.budget || null,
           currency: state.currency,
           exchangeDate: state.date || null,
+          organizerEmail: state.organizerEmail || null,
           participants: state.people.map((person) => ({
             name: person.name,
             email: person.email || null,
@@ -402,6 +406,11 @@ function setup(root: HTMLElement) {
 
   groupNameInput.addEventListener("input", () => {
     state.groupName = groupNameInput.value;
+    save();
+  });
+
+  organizerEmailInput.addEventListener("input", () => {
+    state.organizerEmail = organizerEmailInput.value.trim();
     save();
   });
 
@@ -507,6 +516,7 @@ function loadDraft(): Draft {
     step: 1,
     people: [],
     groupName: "",
+    organizerEmail: "",
     budget: "",
     currency: "USD",
     date: "",

@@ -21,6 +21,10 @@
     "esbuild": true
   },
   "devDependencies": {
-    "@astrojs/node": "^11.1.5"
+    "@astrojs/check": "^0.9.10",
+    "@astrojs/node": "^11.1.5",
+    "@cloudflare/workers-types": "^5.20260904.1",
+    "@types/node": "^26.4.1",
+    "typescript": "^6.0.3"
   }
 }

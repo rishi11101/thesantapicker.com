@@ -80,6 +80,27 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Removes the 300ms double-tap-zoom delay on every control. */
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * The header is sticky, so an anchor jump would otherwise land the heading
+ * underneath it — including when focus moves there via the skip link.
+ */
+:target,
+h2[id],
+section[id] {
+  scroll-margin-top: 76px;
+}
+
 h1,
 h2,
 h3 {
@@ -147,6 +168,34 @@ textarea {
   max-width: 1080px;
   margin: 0 auto;
   padding-inline: var(--gutter);
+}
+
+/*
+ * Keyboard users land on this first and can jump past the header straight to
+ * the tool. Hidden until focused.
+ */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 20;
+  padding: 10px 16px;
+  background: var(--green-900);
+  color: var(--ink-on-dark);
+  border-radius: var(--r-field);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: top 140ms ease;
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+}
+
+/* Digits that change in place must not shift width as they tick. */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .visually-hidden {

@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 import { getDatabase } from "virtual:santa-db";
+import { runAfterResponse } from "../../lib/defer.ts";
+import { organizerLinkMessage, sendAll } from "../../lib/email.ts";
 import { createEvent, DrawImpossibleError } from "../../lib/events.ts";
 import { validateDrawRequest } from "../../lib/validate.ts";
 
@@ -16,7 +18,7 @@ function json(body: unknown, status: number): Response {
   });
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals, url }) => {
   let body: unknown;
   try {
     body = await request.json();
@@ -36,9 +38,28 @@ export const POST: APIRoute = async ({ request }) => {
       currency: validated.value.currency,
       exchangeDate: validated.value.exchangeDate,
       revealAt: validated.value.revealAt,
+      organizerEmail: validated.value.organizerEmail,
       participants: validated.value.participants,
       exclusions: validated.value.exclusions,
     });
+
+    const manageUrl = `${url.origin}/e/${created.organizerToken}`;
+
+    // Fired after the response so ten emails never delay the redirect, and a
+    // mail failure can never turn a successful draw into an error.
+    if (validated.value.organizerEmail) {
+      runAfterResponse(
+        locals,
+        sendAll([
+          organizerLinkMessage(validated.value.organizerEmail, manageUrl, {
+            groupName: validated.value.groupName,
+            budget: validated.value.budget,
+            currency: validated.value.currency,
+            exchangeDate: validated.value.exchangeDate,
+          }),
+        ]),
+      );
+    }
 
     return json({ manageUrl: `/e/${created.organizerToken}` }, 201);
   } catch (error) {

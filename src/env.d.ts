@@ -8,3 +8,12 @@ declare module "virtual:santa-db" {
   import type { SantaDatabase } from "./lib/db/types.ts";
   export function getDatabase(): SantaDatabase;
 }
+
+/**
+ * Provided by the Workers runtime. Declared narrowly here rather than pulling in
+ * @cloudflare/workers-types globally — those types replace the DOM globals that
+ * the client scripts rely on.
+ */
+declare module "cloudflare:workers" {
+  export const env: Record<string, unknown>;
+}

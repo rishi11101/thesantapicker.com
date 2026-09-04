@@ -155,3 +155,7 @@ function show(element: HTMLElement | null, message: string) {
 function hide(element: HTMLElement | null) {
   if (element) element.hidden = true;
 }
+
+// Loaded as an ES module; this keeps it out of the global script scope so its
+// top-level names do not collide with the other page scripts.
+export {};

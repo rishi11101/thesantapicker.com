@@ -57,8 +57,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader minimal={minimalChrome} />
-    <main>
+    <main id="main">
       <slot />
     </main>
     {!hideFooter && <SiteFooter />}

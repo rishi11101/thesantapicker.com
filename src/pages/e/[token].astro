@@ -112,7 +112,16 @@ const revealAtLocal = event.reveal_at
     <section class="block">
       <div class="block-head">
         <h2>Send everyone their link</h2>
-        <button class="btn btn-tertiary" type="button" data-copy-all>Copy all</button>
+        <div class="head-actions">
+          <button class="btn btn-tertiary" type="button" data-copy-all>Copy all</button>
+          {
+            roster.some((person) => person.email) && (
+              <button class="btn btn-tertiary" type="button" data-email-all>
+                Email everyone
+              </button>
+            )
+          }
+        </div>
       </div>
       <p class="help">
         Each link is private to that person. Send them one at a time — no email needed,
@@ -226,7 +235,7 @@ const revealAtLocal = event.reveal_at
 
       <div class="actions">
         <button class="btn btn-green" type="button" data-save>Save changes</button>
-        <span class="saved mono" data-saved hidden>Saved</span>
+        <span class="saved mono" data-saved role="status" hidden>Saved</span>
       </div>
     </section>
 
@@ -362,6 +371,12 @@ const revealAtLocal = event.reveal_at
 
   .block {
     margin-top: var(--section-gap);
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .block-head {

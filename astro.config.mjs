@@ -65,6 +65,11 @@ export default defineConfig({
     inlineStylesheets: "always",
   },
 
+  // Nothing in this project uses sessions — there are no accounts. Turning them
+  // off keeps the session runtime out of the Worker bundle and stops the
+  // adapter provisioning a KV namespace we would never read.
+  session: false,
+
   // Self-hosted, preloaded, and served from our own origin. `fallbacks` ending
   // in a generic family lets Astro generate metric-matched fallback faces, so
   // swapping to the real font causes no layout shift.

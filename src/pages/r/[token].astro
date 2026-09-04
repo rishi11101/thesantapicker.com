@@ -74,7 +74,7 @@ const exchange = row.exchange_date
       {/* ---------------------------------------------------- locked state */}
       <div class="card locked" data-locked hidden={!locked}>
         <p class="mono muted-on-dark">Matches unlock in</p>
-        <p class="countdown mono" data-countdown>—</p>
+        <p class="countdown mono tabular" data-countdown>—</p>
         <p class="locked-note">Come back to this same link when the timer runs out.</p>
       </div>
 
@@ -130,7 +130,7 @@ const exchange = row.exchange_date
       >
       <div class="wish-actions">
         <button class="save" type="button" data-save-wishlist>Save wishlist</button>
-        <span class="mono saved" data-wishlist-saved hidden>Saved</span>
+        <span class="mono saved" data-wishlist-saved role="status" hidden>Saved</span>
       </div>
     </section>
 

@@ -4,7 +4,9 @@
   // machine. Bindings below must also exist in the dashboard.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "thesantapicker",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  // Custom entrypoint: adds the scheduled() handler for the nightly purge.
+  // Its fetch half delegates back to Astro, so routing is unchanged.
+  "main": "src/worker.ts",
   "compatibility_date": "2026-09-03",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 
@@ -21,10 +23,11 @@
     }
   ],
 
-  // The nightly purge trigger is added in Phase 4, together with the
-  // scheduled() handler that serves it. Declaring the cron before the handler
-  // exists would just log a failed invocation every night.
-  // "triggers": { "crons": ["20 3 * * *"] },
+  // Nightly purge of events past their 90-day life, served by scheduled() in
+  // src/worker.ts. 03:20 UTC sits away from evening peaks in both IST and US.
+  "triggers": {
+    "crons": ["20 3 * * *"]
+  },
 
   "observability": {
     "enabled": true

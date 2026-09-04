@@ -53,6 +53,7 @@
           name="email"
           placeholder="Email (optional)"
           autocomplete="off"
+          spellcheck="false"
           aria-label="Participant email, optional"
           maxlength="254"
         />
@@ -88,6 +89,24 @@
           maxlength="80"
           autocomplete="off"
         />
+      </div>
+
+      <div class="inner-card">
+        <label class="inner-label" for="organizer-email">Your email (optional)</label>
+        <input
+          class="field"
+          id="organizer-email"
+          data-organizer-email
+          type="email"
+          placeholder="you@example.com"
+          maxlength="254"
+          autocomplete="email"
+          spellcheck="false"
+        />
+        <p class="help small">
+          We'll email you the organizer link so a closed tab can't lose the exchange. It's
+          the only thing we'd ever send you.
+        </p>
       </div>
 
       <div class="inner-card">

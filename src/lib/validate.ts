@@ -21,6 +21,8 @@ export interface DrawRequest {
   currency: string;
   exchangeDate: string | null;
   revealAt: number | null;
+  /** Optional; only used to email the manage link and for lost-link recovery. */
+  organizerEmail: string | null;
   participants: Array<{ name: string; email: string | null }>;
   exclusions: ExclusionPair[];
 }
@@ -123,6 +125,7 @@ export function validateDrawRequest(body: unknown): ValidationResult {
       currency: /^[A-Z]{3}$/.test(currency) ? currency : "USD",
       exchangeDate: asDate(input.exchangeDate),
       revealAt,
+      organizerEmail: asEmail(input.organizerEmail),
       participants,
       exclusions,
     },

@@ -28,6 +28,24 @@ function setup(root: HTMLElement) {
     copyTo(copyAll, lines.join("\n"));
   });
 
+  // ------------------------------------------------------- email everyone
+  const emailAll = root.querySelector<HTMLButtonElement>("[data-email-all]");
+  emailAll?.addEventListener("click", async () => {
+    const original = emailAll.textContent;
+    emailAll.disabled = true;
+    emailAll.textContent = "Sending…";
+
+    const result = await sendJson({ action: "email-participants", token });
+    emailAll.disabled = false;
+
+    // Report the real count. "Sent" when only half went out would be a lie the
+    // organizer only discovers when someone says they never got a link.
+    emailAll.textContent = result
+      ? `Sent ${result.sent} of ${result.attempted}`
+      : original;
+    if (result) setTimeout(() => (emailAll.textContent = original), 4000);
+  });
+
   // --------------------------------------------------------- save details
   const saveButton = root.querySelector<HTMLButtonElement>("[data-save]");
   const savedFlag = root.querySelector<HTMLElement>("[data-saved]");
@@ -115,6 +133,12 @@ function setup(root: HTMLElement) {
   }
 
   async function send(payload: Record<string, unknown>): Promise<boolean> {
+    return (await sendJson(payload)) !== null;
+  }
+
+  async function sendJson(
+    payload: Record<string, unknown>,
+  ): Promise<{ sent: number; attempted: number } | null> {
     hide(errorBox);
     try {
       const response = await fetch("/api/event", {
@@ -122,13 +146,17 @@ function setup(root: HTMLElement) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (response.ok) return true;
-      const body = (await response.json()) as { error?: string };
+      const body = (await response.json()) as {
+        error?: string;
+        sent?: number;
+        attempted?: number;
+      };
+      if (response.ok) return { sent: body.sent ?? 0, attempted: body.attempted ?? 0 };
       show(errorBox, body.error ?? "That didn't work. Please try again.");
-      return false;
+      return null;
     } catch {
       show(errorBox, "Couldn't reach the server. Check your connection and try again.");
-      return false;
+      return null;
     }
   }
 }
@@ -169,3 +197,7 @@ function hide(element: HTMLElement | null) {
   if (!element) return;
   element.hidden = true;
 }
+
+// Loaded as an ES module; this keeps it out of the global script scope so its
+// top-level names do not collide with the other page scripts.
+export {};
