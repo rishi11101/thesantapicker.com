@@ -1,8 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import ToolCard from "../components/ToolCard.astro";
 
 // Static HTML off the CDN — no adapter work, no database, nothing to block the
-// LCP text. The tool card mounts here in Phase 2.
+// LCP text. The tool card is server-rendered too; only its behaviour is JS.
 ---
 
 <Layout title="Secret Santa Generator — free, no signup | The Santa Picker">
@@ -18,9 +19,7 @@ import Layout from "../layouts/Layout.astro";
     </p>
   </section>
 
-  <section class="page placeholder" id="tool">
-    <p class="mono">Tool card — Phase 2</p>
-  </section>
+  <ToolCard />
 </Layout>
 
 <style>
@@ -56,14 +55,4 @@ import Layout from "../layouts/Layout.astro";
     line-height: 1.55;
   }
 
-  .placeholder {
-    max-width: 720px;
-    margin: clamp(28px, 5vw, 48px) auto 0;
-    padding: 34px 20px;
-    border: 1px dashed var(--border-field);
-    border-radius: var(--r-shell);
-    background: var(--bg-surface);
-    color: var(--ink-faint);
-    text-align: center;
-  }
 </style>

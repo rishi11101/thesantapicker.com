@@ -60,6 +60,15 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/*
+ * The UA rule for [hidden] is `display: none` at zero specificity, so any class
+ * that sets `display` silently defeats it. We toggle real UI with `hidden`, so
+ * this has to win.
+ */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--bg-page);

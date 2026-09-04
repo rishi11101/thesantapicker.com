@@ -11,7 +11,8 @@
  * the Worker.
  */
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync, readdirSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { SantaDatabase, SantaStatement } from "./types.ts";
 
@@ -23,13 +24,27 @@ const MIGRATIONS_DIR = "migrations";
 let instance: SantaDatabase | null = null;
 let handle: DatabaseSync | null = null;
 
-/** Run every migration on boot. They are all `IF NOT EXISTS`, so this is safe to repeat. */
-function applyMigrations(db: DatabaseSync): void {
+function readMigrations(): string {
   const files = readdirSync(MIGRATIONS_DIR)
     .filter((name) => name.endsWith(".sql"))
     .sort();
-  for (const file of files) {
-    db.exec(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
+  return files.map((file) => readFileSync(join(MIGRATIONS_DIR, file), "utf8")).join("\n");
+}
+
+/** Run every migration. They are all `IF NOT EXISTS`, so this is safe to repeat. */
+function applyMigrations(db: DatabaseSync, sql: string): void {
+  db.exec(sql);
+  db.exec(`CREATE TABLE IF NOT EXISTS _schema_meta (key TEXT PRIMARY KEY, value TEXT)`);
+}
+
+function storedFingerprint(db: DatabaseSync): string | null {
+  try {
+    const row = db.prepare(`SELECT value FROM _schema_meta WHERE key = 'migrations'`).get() as
+      | { value: string }
+      | undefined;
+    return row?.value ?? null;
+  } catch {
+    return null; // table doesn't exist yet — a fresh database
   }
 }
 
@@ -72,12 +87,30 @@ export function getDatabase(): SantaDatabase {
   if (instance) return instance;
 
   mkdirSync(DATA_DIR, { recursive: true });
-  const db = new DatabaseSync(DB_FILE);
+  const migrations = readMigrations();
+  const fingerprint = createHash("sha256").update(migrations).digest("hex").slice(0, 16);
+
+  let db = new DatabaseSync(DB_FILE);
+
+  // Migrations are `IF NOT EXISTS`, so editing one is a no-op against an
+  // existing file — you'd get a confusing "no such column" at runtime instead.
+  // In dev the right move is to rebuild from scratch; there is nothing here
+  // worth preserving, and the alternative is a silent schema drift.
+  if (storedFingerprint(db) !== null && storedFingerprint(db) !== fingerprint) {
+    console.warn("[santapicker] migrations changed — recreating the local dev database");
+    db.close();
+    rmSync(DB_FILE, { force: true });
+    db = new DatabaseSync(DB_FILE);
+  }
+
   handle = db;
   // D1 enforces foreign keys; SQLite does not by default. Without this the
   // ON DELETE CASCADE that the 90-day purge relies on would silently no-op.
   db.exec("PRAGMA foreign_keys = ON;");
-  applyMigrations(db);
+  applyMigrations(db, migrations);
+  db.prepare(`INSERT OR REPLACE INTO _schema_meta (key, value) VALUES ('migrations', ?)`).run(
+    fingerprint,
+  );
 
   instance = {
     prepare: (sql: string) => wrapStatement(db, sql),

@@ -1,0 +1,136 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getDatabase } from "virtual:santa-db";
+import { looksLikeToken } from "../../lib/tokens.ts";
+
+export const prerender = false;
+
+/**
+ * The organizer's page. The token in the URL is the only credential — there are
+ * no accounts — so anyone holding this link manages the event.
+ *
+ * Deliberately does NOT load the assignments. The organizer is usually playing
+ * too, and a Secret Santa where one person can see every pairing isn't secret.
+ * Phase 3 adds the share tools, opened-status, and edit controls.
+ */
+const { token } = Astro.params;
+
+let event: { group_name: string | null; created_at: number; expires_at: number } | null = null;
+let people: Array<{ name: string; token: string; opened_at: number | null }> = [];
+
+if (looksLikeToken(token)) {
+  const db = getDatabase();
+  event = await db
+    .prepare(
+      `SELECT group_name, created_at, expires_at FROM events WHERE organizer_token = ?`,
+    )
+    .bind(token)
+    .first();
+
+  if (event) {
+    const { results } = await db
+      .prepare(
+        `SELECT p.name, p.token, p.opened_at
+           FROM participants p
+           JOIN events e ON e.id = p.event_id
+          WHERE e.organizer_token = ?
+          ORDER BY p.position`,
+      )
+      .bind(token)
+      .all<{ name: string; token: string; opened_at: number | null }>();
+    people = results;
+  }
+}
+
+if (!event) {
+  return new Response(null, { status: 404, statusText: "Not found" });
+}
+
+const title = event.group_name ?? "Your Secret Santa";
+const expires = new Date(event.expires_at * 1000).toLocaleDateString(undefined, {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+---
+
+<Layout title={`Manage — ${title}`} noindex minimalChrome>
+  <section class="page wrap">
+    <p class="mono tagline">Organizer page · Keep this link</p>
+    <h1>{title}</h1>
+    <p class="lede">
+      The draw is done. {people.length} people are in, each with their own private link.
+    </p>
+
+    <ul class="roster">
+      {
+        people.map((person) => (
+          <li class="row">
+            <span class="name">{person.name}</span>
+            <code class="link mono">/r/{person.token}</code>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="note mono">Share tools land in Phase 3 · Event deletes itself on {expires}</p>
+  </section>
+</Layout>
+
+<style>
+  .wrap {
+    max-width: 720px;
+    margin-inline: auto;
+    padding-top: clamp(24px, 5vw, 48px);
+  }
+
+  .tagline {
+    color: var(--green-700);
+  }
+
+  h1 {
+    margin-top: 10px;
+    font-size: clamp(28px, 5vw, 40px);
+  }
+
+  .lede {
+    margin-top: 12px;
+    color: var(--ink-muted);
+  }
+
+  .roster {
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-field);
+  }
+
+  .name {
+    font-weight: 500;
+  }
+
+  .link {
+    color: var(--ink-faint);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .note {
+    margin-top: 20px;
+    color: var(--ink-faint);
+  }
+</style>

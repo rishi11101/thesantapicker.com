@@ -34,12 +34,17 @@ const useCloudflare = workerdAvailable();
 
 if (!useCloudflare) {
   console.warn(
-    "[santapicker] workerd unavailable on this platform — building without the Cloudflare adapter.\n" +
+    "[santapicker] workerd unavailable on this platform — using the Node adapter locally.\n" +
       "             Local dev uses node:sqlite; deploys on Cloudflare use the real D1 binding.",
   );
 }
 
-const cloudflare = useCloudflare ? (await import("@astrojs/cloudflare")).default : null;
+// The Node adapter is a local stand-in only: it lets `astro build` and
+// `astro preview` run the on-demand routes on a machine workerd can't reach.
+// Cloudflare's builders always take the Cloudflare path.
+const adapter = useCloudflare
+  ? (await import("@astrojs/cloudflare")).default()
+  : (await import("@astrojs/node")).default({ mode: "standalone" });
 
 /** Swaps the D1 binding for a node:sqlite file when workerd is unavailable. */
 const databaseModule = fileURLToPath(
@@ -52,7 +57,7 @@ export default defineConfig({
   // Static by default so the landing page — the only page that needs to rank —
   // is plain HTML off the CDN. Only /e/, /r/ and /api/ opt into rendering.
   output: "static",
-  ...(cloudflare ? { adapter: cloudflare() } : {}),
+  adapter,
 
   build: {
     // The whole stylesheet is small enough to inline, which removes a

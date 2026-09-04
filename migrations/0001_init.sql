@@ -22,20 +22,25 @@ CREATE TABLE IF NOT EXISTS events (
   expires_at       INTEGER NOT NULL
 );
 
--- One row per person. `receiver_id` is the draw result and is deliberately
--- stored here rather than in a separate table: assignments are strictly 1:1
--- with participants, and a redraw is then a single UPDATE per row.
+-- One row per person. The draw result lives here rather than in a separate
+-- table: assignments are strictly 1:1 with participants, so a redraw is one
+-- UPDATE per row.
+--
+-- It points at a *position*, never at the receiver's row id or token. Positions
+-- are not secret, so a query that accidentally selects this column cannot leak
+-- a reveal link and let a gifter open their giftee's page.
 CREATE TABLE IF NOT EXISTS participants (
-  id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  event_id     TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
-  position     INTEGER NOT NULL,   -- order added; the index the draw engine uses
-  name         TEXT NOT NULL,
-  email        TEXT,
-  token        TEXT NOT NULL UNIQUE,
-  receiver_id  INTEGER REFERENCES participants(id) ON DELETE SET NULL,
-  wishlist     TEXT,
-  opened_at    INTEGER,            -- first time the reveal link was loaded
-  revealed_at  INTEGER             -- first time the match was actually shown
+  id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id           TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  position           INTEGER NOT NULL,  -- order added; the index the draw engine uses
+  name               TEXT NOT NULL,
+  email              TEXT,
+  token              TEXT NOT NULL UNIQUE,
+  receiver_position  INTEGER,
+  wishlist           TEXT,
+  opened_at          INTEGER,           -- first time the reveal link was loaded
+  revealed_at        INTEGER,           -- first time the match was actually shown
+  UNIQUE (event_id, position)
 );
 
 -- Pairs that must never be matched, in either direction.

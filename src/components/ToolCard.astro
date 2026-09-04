@@ -1,0 +1,700 @@
+---
+/**
+ * The whole create flow: three steps inside one card.
+ *
+ * All three steps are rendered server-side and toggled with `hidden`, so the
+ * card has its markup before any JS runs and stepping never triggers a layout
+ * shift. Behaviour lives in ../scripts/tool.ts.
+ */
+---
+
+<section class="tool page" id="tool">
+  <div class="card" data-tool>
+    <ol class="stepbar" data-stepbar aria-label="Progress">
+      <li class="step is-active" data-step-item="1">
+        <span class="pill"></span>
+        <button type="button" class="step-label mono" data-goto="1">Names</button>
+      </li>
+      <li class="step" data-step-item="2">
+        <span class="pill"></span>
+        <button type="button" class="step-label mono" data-goto="2">Rules</button>
+      </li>
+      <li class="step" data-step-item="3">
+        <span class="pill"></span>
+        <button type="button" class="step-label mono" data-goto="3">Draw</button>
+      </li>
+    </ol>
+
+    {/* ---------------------------------------------------------------- Step 1 */}
+    <section class="panel" data-panel="1" aria-labelledby="step-1-title">
+      <h2 id="step-1-title">Who's playing?</h2>
+      <p class="help">
+        Add everyone taking part, including yourself. You can paste a whole list at once —
+        one name per line.
+      </p>
+
+      <form class="add-row" data-add-form>
+        <input
+          class="field name-field"
+          data-name-input
+          type="text"
+          name="name"
+          placeholder="Add a name"
+          autocomplete="off"
+          enterkeyhint="done"
+          aria-label="Participant name"
+          maxlength="60"
+          required
+        />
+        <input
+          class="field email-field"
+          data-email-input
+          type="email"
+          name="email"
+          placeholder="Email (optional)"
+          autocomplete="off"
+          aria-label="Participant email, optional"
+          maxlength="254"
+        />
+        <button class="btn btn-green add-btn" type="submit">Add</button>
+      </form>
+      <p class="field-error" data-add-error role="alert" hidden></p>
+
+      <ul class="people" data-people aria-label="Participants"></ul>
+
+      <p class="empty" data-empty>Add your first name to get started.</p>
+
+      <div class="actions">
+        <button class="btn btn-green btn-wide" type="button" data-next="2" disabled>
+          Continue to rules
+        </button>
+        <p class="count mono" data-count>0 people</p>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- Step 2 */}
+    <section class="panel" data-panel="2" aria-labelledby="step-2-title" hidden>
+      <h2 id="step-2-title">Set the rules</h2>
+      <p class="help">All optional. Everyone sees these on their own page.</p>
+
+      <div class="inner-card">
+        <label class="inner-label" for="group-name">Group name</label>
+        <input
+          class="field"
+          id="group-name"
+          data-group-name
+          type="text"
+          placeholder="e.g. Marketing team 2026"
+          maxlength="80"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="inner-card">
+        <div class="inner-head">
+          <span class="inner-label">Budget</span>
+          <span class="inner-value" data-budget-display>None</span>
+        </div>
+        <div class="chips" data-budget-chips role="group" aria-label="Budget">
+          <button type="button" class="chip" data-budget="10">$10</button>
+          <button type="button" class="chip" data-budget="25">$25</button>
+          <button type="button" class="chip" data-budget="50">$50</button>
+          <button type="button" class="chip" data-budget-other>Other</button>
+        </div>
+        <div class="budget-other" data-budget-other-row hidden>
+          <input
+            class="field mono-field"
+            data-budget-input
+            type="text"
+            inputmode="decimal"
+            placeholder="Amount"
+            maxlength="20"
+            aria-label="Budget amount"
+          />
+          <select class="field currency" data-currency aria-label="Currency">
+            <option value="USD">USD $</option>
+            <option value="INR">INR ₹</option>
+            <option value="EUR">EUR €</option>
+            <option value="GBP">GBP £</option>
+            <option value="CAD">CAD $</option>
+            <option value="AUD">AUD $</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="inner-card">
+        <div class="inner-head">
+          <span class="inner-label">Exchange date</span>
+          <span class="inner-value mono" data-date-display>Not set</span>
+        </div>
+        <p class="help small">When you'll actually swap the gifts.</p>
+        <input class="field" data-date type="date" aria-label="Exchange date" />
+      </div>
+
+      <div class="inner-card">
+        <div class="inner-head">
+          <span class="inner-label">Who can't draw whom</span>
+        </div>
+        <p class="help small">
+          Keep couples, siblings, or desk neighbours from matching each other.
+        </p>
+        <ul class="exclusions" data-exclusions aria-label="Exclusion rules"></ul>
+        <div class="pair-picker" data-pair-picker hidden>
+          <select class="field" data-pair-a aria-label="First person"></select>
+          <span class="pair-sign" aria-hidden="true">≠</span>
+          <select class="field" data-pair-b aria-label="Second person"></select>
+          <button class="btn btn-tertiary" type="button" data-pair-add>Add pair</button>
+          <button class="btn btn-ghost" type="button" data-pair-cancel>Cancel</button>
+        </div>
+        <button class="add-pair" type="button" data-pair-open>+ Add a pair</button>
+        <p class="field-error" data-exclusion-error role="alert" hidden></p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-green btn-wide" type="button" data-next="3">
+          Continue
+        </button>
+        <button class="btn btn-ghost" type="button" data-back="1">Back</button>
+      </div>
+    </section>
+
+    {/* ---------------------------------------------------------------- Step 3 */}
+    <section class="panel" data-panel="3" aria-labelledby="step-3-title" hidden>
+      <h2 id="step-3-title">Ready to draw</h2>
+      <p class="help">
+        Everyone gets their own private link. Nobody — including you — can see anyone
+        else's match.
+      </p>
+
+      <dl class="summary" data-summary></dl>
+
+      <p class="field-error" data-draw-error role="alert" hidden></p>
+
+      <div class="actions">
+        <button class="btn btn-red btn-wide" type="button" data-draw>
+          <span data-draw-label>Draw names</span>
+        </button>
+        <button class="btn btn-ghost" type="button" data-back="2">Back</button>
+      </div>
+      <p class="fineprint">
+        This is the one step you can't undo quietly — redrawing later invalidates every
+        link you've already shared.
+      </p>
+    </section>
+  </div>
+</section>
+
+<style>
+  .tool {
+    padding-top: clamp(24px, 4vw, 40px);
+  }
+
+  .card {
+    max-width: 720px;
+    margin-inline: auto;
+    padding: clamp(20px, 4vw, 32px) clamp(16px, 4vw, 28px);
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-shell);
+    box-shadow: 0 24px 48px -32px color-mix(in oklch, var(--green-900) 35%, transparent);
+  }
+
+  /* ------------------------------------------------------------- step bar */
+  .stepbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    flex: 1 1 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pill {
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: color-mix(in oklch, var(--green-700) 18%, transparent);
+    transition: background 180ms ease;
+  }
+
+  .step.is-active .pill,
+  .step.is-done .pill {
+    background: var(--green-700);
+  }
+
+  .step-label {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-faint);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .step.is-active .step-label,
+  .step.is-done .step-label {
+    color: var(--green-900);
+  }
+
+  .step-label[disabled] {
+    cursor: default;
+  }
+
+  /* ---------------------------------------------------------------- panels */
+  .panel > h2 {
+    font-size: clamp(22px, 3.4vw, 28px);
+  }
+
+  .help {
+    margin-top: 8px;
+    color: var(--ink-muted);
+    font-size: 15px;
+  }
+
+  .help.small {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* ----------------------------------------------------------- name entry */
+  .add-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .field {
+    min-height: 50px;
+    padding: 0 14px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border-field);
+    border-radius: var(--r-field);
+    color: var(--ink);
+  }
+
+  .field::placeholder {
+    color: var(--ink-faint);
+  }
+
+  .field:focus-visible {
+    border-color: var(--green-700);
+  }
+
+  .name-field {
+    flex: 2 1 200px;
+    min-width: 0;
+  }
+
+  .email-field {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+
+  .mono-field {
+    font-family: var(--font-mono);
+  }
+
+  .add-btn {
+    flex: 0 0 auto;
+  }
+
+  /* ------------------------------------------------------- participant list */
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .people:empty {
+    display: none;
+  }
+
+  .empty {
+    margin-top: 18px;
+    padding: 26px 14px;
+    border: 1px dashed var(--border-field);
+    border-radius: var(--r-card);
+    color: var(--ink-faint);
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .count {
+    color: var(--ink-faint);
+  }
+
+  /* ------------------------------------------------------------ inner cards */
+  .inner-card {
+    margin-top: 14px;
+    padding: 16px;
+    background: var(--bg-raised);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+  }
+
+  .inner-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .inner-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .inner-head .inner-label {
+    margin-bottom: 0;
+  }
+
+  .inner-value {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--green-900);
+  }
+
+  .inner-card .field {
+    display: block;
+    width: 100%;
+  }
+
+  /* ----------------------------------------------------------------- chips */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    min-height: 40px;
+    padding: 0 16px;
+    background: var(--fill-neutral);
+    border: 0;
+    border-radius: var(--r-chip);
+    color: var(--ink);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 140ms ease;
+  }
+
+  .chip:hover {
+    background: var(--fill-neutral-hover);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--green-700);
+    color: var(--ink-on-dark);
+  }
+
+  .budget-other {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .budget-other .field {
+    flex: 1 1 140px;
+    width: auto;
+  }
+
+  .currency {
+    flex: 0 1 120px;
+    width: auto;
+  }
+
+  /* ------------------------------------------------------------ exclusions */
+  .exclusions {
+    display: grid;
+    /* auto-fill, not auto-fit: a single rule shouldn't stretch the full width. */
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .exclusions:empty {
+    display: none;
+  }
+
+  .pair-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .pair-picker .field {
+    flex: 1 1 140px;
+    width: auto;
+    min-height: 44px;
+  }
+
+  .pair-sign {
+    font-family: var(--font-mono);
+    color: var(--red-600);
+  }
+
+  .add-pair {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 10px;
+    background: none;
+    border: 1px dashed var(--border-field);
+    border-radius: var(--r-chip);
+    color: var(--ink-muted);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .add-pair:hover {
+    border-color: var(--green-700);
+    color: var(--green-900);
+  }
+
+  /* --------------------------------------------------------------- summary */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 18px 0 0;
+  }
+
+  /* --------------------------------------------------------------- buttons */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    min-height: 50px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--r-field);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      transform 120ms ease,
+      background 140ms ease;
+  }
+
+  .btn:active:not([disabled]) {
+    transform: scale(0.985);
+  }
+
+  .btn-wide {
+    flex: 1 1 200px;
+  }
+
+  .btn-green {
+    background: var(--green-900);
+    color: var(--ink-on-dark);
+    box-shadow: 0 10px 20px -12px color-mix(in oklch, var(--green-900) 90%, transparent);
+  }
+
+  /* The one irreversible action, and the only red button on the page. */
+  .btn-red {
+    background: var(--red-600);
+    color: var(--ink-on-dark);
+    box-shadow: 0 10px 20px -12px color-mix(in oklch, var(--red-600) 90%, transparent);
+  }
+
+  .btn-tertiary {
+    min-height: 44px;
+    background: var(--fill-neutral);
+    color: var(--ink);
+  }
+
+  .btn-ghost {
+    min-height: 48px;
+    background: none;
+    border: 1px solid color-mix(in oklch, var(--green-900) 18%, transparent);
+    color: var(--ink);
+  }
+
+  .btn[disabled] {
+    background: color-mix(in oklch, var(--green-900) 12%, transparent);
+    color: var(--ink-faint);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .field-error {
+    margin-top: 10px;
+    color: var(--red-600);
+    font-size: 13px;
+  }
+
+  .fineprint {
+    margin-top: 14px;
+    color: var(--ink-faint);
+    font-size: 13px;
+  }
+</style>
+
+{/*
+  Rows, chips and tiles are created by tool.ts, so they never receive Astro's
+  scoping attribute. Kept global but namespaced under .tool so nothing leaks.
+*/}
+<style is:global>
+  .tool .person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 8px 8px;
+    background: var(--bg-raised);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    animation: ssUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tool .avatar {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-pill);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tool .tint-0 {
+    background: color-mix(in oklch, var(--green-700) 14%, transparent);
+    color: var(--green-900);
+  }
+
+  .tool .tint-1 {
+    background: color-mix(in oklch, var(--red-600) 12%, transparent);
+    color: var(--red-600);
+  }
+
+  .tool .tint-2 {
+    background: color-mix(in oklch, var(--gold-500) 24%, transparent);
+    color: oklch(0.42 0.09 70);
+  }
+
+  .tool .person-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* lets both lines ellipsis instead of stretching the row */
+    flex: 1 1 auto;
+  }
+
+  .tool .person-name,
+  .tool .person-email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tool .person-name {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .tool .person-email {
+    font-size: 12px;
+    color: var(--ink-faint);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .tool .person-remove,
+  .tool .exclusion-remove {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    /* 28px reads right but is under the 44px touch minimum, so pad the target. */
+    margin: -8px;
+    padding: 8px;
+    box-sizing: content-box;
+    background: none;
+    border: 0;
+    border-radius: var(--r-pill);
+    color: var(--ink-faint);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .tool .person-remove:hover,
+  .tool .exclusion-remove:hover {
+    color: var(--red-600);
+  }
+
+  .tool .exclusion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--fill-exclusion);
+    border: 1px solid var(--border-exclusion);
+    border-radius: var(--r-chip);
+  }
+
+  .tool .exclusion-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+
+  .tool .tile {
+    padding: 12px 14px;
+    background: var(--fill-neutral);
+    border-radius: var(--r-chip);
+  }
+
+  .tool .tile dt {
+    color: var(--ink-faint);
+    font-size: 10px;
+  }
+
+  .tool .tile-value {
+    margin: 4px 0 0;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  @keyframes ssUp {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import "../scripts/tool.ts";
+</script>
