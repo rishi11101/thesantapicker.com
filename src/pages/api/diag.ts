@@ -1,6 +1,5 @@
 import type { APIRoute } from "astro";
-import { env as moduleEnv } from "cloudflare:workers";
-import { runtimeEnv } from "../../worker.ts";
+import { getRuntimeEnv } from "../../lib/runtime-env.ts";
 
 /**
  * TEMPORARY DIAGNOSTIC — DELETE AFTER USE.
@@ -55,13 +54,24 @@ export const GET: APIRoute = async ({ url }) => {
     return new Response(null, { status: 404 });
   }
 
-  const fromModule = moduleEnv as unknown as Record<string, unknown>;
-  const fromHandler = (runtimeEnv ?? null) as Record<string, unknown> | null;
+  // Imported lazily so this route still builds where the module does not exist.
+  let fromModule: Record<string, unknown> | null = null;
+  let moduleError = "";
+  try {
+    const mod = await import(/* @vite-ignore */ "cloudflare:workers");
+    fromModule = (mod as { env?: Record<string, unknown> }).env ?? null;
+  } catch (error) {
+    moduleError = error instanceof Error ? error.message : String(error);
+  }
+
+  const fromHandler = (getRuntimeEnv() ?? null) as Record<string, unknown> | null;
 
   const report = {
-    moduleEnvBindings: describe(fromModule),
+    moduleImportError: moduleError || "none",
+    moduleEnvBindings: fromModule ? describe(fromModule) : "cloudflare:workers env unavailable",
     handlerEnvBindings: fromHandler ? describe(fromHandler) : "handler env was never captured",
     drawLimiterViaModule: await tryLimit(fromModule?.DRAW_LIMITER),
+    emailLimiterViaHandler: fromHandler ? await tryLimit(fromHandler.EMAIL_LIMITER) : "n/a",
     drawLimiterViaHandler: fromHandler ? await tryLimit(fromHandler.DRAW_LIMITER) : "n/a",
   };
 
