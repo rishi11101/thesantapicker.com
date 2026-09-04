@@ -19,8 +19,16 @@ interface Env {
   DB: SantaDatabase;
 }
 
+/**
+ * TEMPORARY DIAGNOSTIC — DELETE WITH src/pages/api/_diag.ts.
+ * Captures the env object Cloudflare passes to fetch(), so the diagnostic can
+ * compare it against the `cloudflare:workers` module import.
+ */
+export let runtimeEnv: unknown = null;
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    runtimeEnv = env; // TEMPORARY DIAGNOSTIC
     const state = new FetchState(request);
     const asset = await cf(state, env as never, ctx);
     if (asset) return asset;
