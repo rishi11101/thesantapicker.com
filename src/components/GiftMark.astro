@@ -1,0 +1,30 @@
+---
+/**
+ * The one piece of festivity in the whole design: a wrapped gift built from a
+ * rounded square, a gold ribbon cross, and a knot. Inline SVG so it costs no
+ * request and inherits currentColor sizing from the caller.
+ */
+interface Props {
+  size?: number;
+  class?: string;
+}
+
+const { size = 26, class: className } = Astro.props;
+const ribbon = Math.max(2, Math.round(size * 0.14));
+const knot = Math.max(3, Math.round(size * 0.16));
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  role="presentation"
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect x="4" y="4" width="92" height="92" rx="26" fill="var(--red-600)"></rect>
+  <rect x={50 - ribbon * 100 / size / 2} y="4" width={ribbon * 100 / size} height="92" fill="var(--gold-500)"></rect>
+  <rect x="4" y={50 - ribbon * 100 / size / 2} width="92" height={ribbon * 100 / size} fill="var(--gold-500)"></rect>
+  <circle cx="50" cy="50" r={knot * 100 / size / 2} fill="var(--gold-500)"></circle>
+</svg>

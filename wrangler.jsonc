@@ -1,0 +1,34 @@
+{
+  // Read by Cloudflare Workers Builds on deploy. Nothing here runs locally —
+  // workerd has no win32-arm64 binary, so wrangler is never invoked on the dev
+  // machine. Bindings below must also exist in the dashboard.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thesantapicker",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-09-03",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "santapicker",
+      // Replace with the id shown after creating the database in the dashboard.
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+
+  // Nightly purge of events past their 90-day life. 03:20 UTC keeps it away
+  // from the evening traffic peak in both IST and US timezones.
+  "triggers": {
+    "crons": ["20 3 * * *"]
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

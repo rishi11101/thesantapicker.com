@@ -9,9 +9,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test test/**/*.test.ts",
+    "test:watch": "node --test --watch test/**/*.test.ts"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.3.0",
     "astro": "^7.3.1"
   },
   "allowScripts": {

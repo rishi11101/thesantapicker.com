@@ -1,11 +1,69 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Static HTML off the CDN — no adapter work, no database, nothing to block the
+// LCP text. The tool card mounts here in Phase 2.
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Secret Santa Generator — free, no signup | The Santa Picker">
+  <section class="hero page">
+    <p class="badge mono">
+      <span class="dot" aria-hidden="true"></span>
+      Free · No signup · Private links
+    </p>
+    <h1>Draw Secret Santa names in about a minute.</h1>
+    <p class="lede">
+      Add everyone, set a budget, and draw. Each person gets their own private link — no
+      accounts, no emails required, nobody sees anyone else's match.
+    </p>
+  </section>
+
+  <section class="page placeholder" id="tool">
+    <p class="mono">Tool card — Phase 2</p>
+  </section>
 </Layout>
+
+<style>
+  .hero {
+    max-width: 660px;
+    margin-inline: auto;
+    padding-top: clamp(32px, 7vw, 72px);
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 8px 14px;
+    border-radius: var(--r-pill);
+    background: color-mix(in oklch, var(--green-700) 9%, transparent);
+    color: var(--green-900);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--gold-500);
+  }
+
+  .lede {
+    margin-top: 18px;
+    color: var(--ink-muted);
+    font-size: clamp(16px, 2vw, 19px);
+    line-height: 1.55;
+  }
+
+  .placeholder {
+    max-width: 720px;
+    margin: clamp(28px, 5vw, 48px) auto 0;
+    padding: 34px 20px;
+    border: 1px dashed var(--border-field);
+    border-radius: var(--r-shell);
+    background: var(--bg-surface);
+    color: var(--ink-faint);
+    text-align: center;
+  }
+</style>

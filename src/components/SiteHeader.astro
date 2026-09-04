@@ -1,0 +1,81 @@
+---
+import GiftMark from "./GiftMark.astro";
+
+interface Props {
+  /** Reveal and manage pages get the mark only — nothing to click away to. */
+  minimal?: boolean;
+}
+
+const { minimal = false } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="page inner">
+    <a class="brand" href="/">
+      <GiftMark size={26} />
+      <span class="wordmark">The Santa Picker</span>
+    </a>
+    {
+      !minimal && (
+        <nav class="nav">
+          <a href="/#how-it-works">How it works</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in oklch, var(--bg-page) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 60px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0; /* lets the wordmark ellipsis instead of pushing the nav off */
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .wordmark {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Two links don't earn a hamburger. */
+  .nav {
+    display: flex;
+    gap: clamp(10px, 2vw, 22px);
+    white-space: nowrap;
+  }
+
+  .nav a {
+    color: var(--ink-muted);
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .nav a:hover {
+    color: var(--ink);
+  }
+</style>

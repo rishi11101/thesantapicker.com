@@ -1,0 +1,164 @@
+/*
+ * Design tokens and base styles.
+ *
+ * Authored in OKLCH so the palette stays perceptually even. Two background
+ * families only — cream everywhere, green for the reveal panel. Red and gold
+ * are accents and never become surfaces.
+ */
+
+:root {
+  /* Surfaces */
+  --bg-page: oklch(0.945 0.018 84);
+  --bg-surface: oklch(0.985 0.008 84);
+  --bg-raised: oklch(0.97 0.014 84);
+
+  /* Ink */
+  --ink: oklch(0.24 0.02 150);
+  --ink-muted: oklch(0.52 0.015 150);
+  --ink-faint: oklch(0.58 0.015 150);
+  --ink-on-dark: oklch(0.97 0.014 84);
+
+  /* Brand */
+  --green-900: oklch(0.32 0.07 155);
+  --green-700: oklch(0.42 0.09 155);
+  --green-600: oklch(0.36 0.075 155);
+  --red-600: oklch(0.48 0.14 25);
+  --gold-500: oklch(0.78 0.11 82);
+
+  /* Alpha derivations. Never invent a new solid — derive from these. */
+  --hairline: color-mix(in oklch, var(--green-900) 9%, transparent);
+  --border-field: color-mix(in oklch, var(--green-900) 14%, transparent);
+  --fill-neutral: color-mix(in oklch, var(--green-900) 6%, transparent);
+  --fill-neutral-hover: color-mix(in oklch, var(--green-900) 14%, transparent);
+  --fill-exclusion: color-mix(in oklch, var(--red-600) 7%, transparent);
+  --border-exclusion: color-mix(in oklch, var(--red-600) 16%, transparent);
+
+  /* Radii */
+  --r-chip: 12px;
+  --r-field: 15px;
+  --r-card: 20px;
+  --r-shell: clamp(20px, 3vw, 30px);
+  --r-pill: 999px;
+
+  /* Type */
+  --font-ui: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+
+  --gutter: clamp(16px, 4vw, 32px);
+  --section-gap: clamp(40px, 8vw, 96px);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(34px, 7vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: clamp(22px, 3.4vw, 30px);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--green-700);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Visible, high-contrast focus everywhere. Never remove without a replacement. */
+:focus-visible {
+  outline: 2px solid var(--green-700);
+  outline-offset: 2px;
+}
+
+/*
+ * Mono labels. Geist Mono is wide and these wrap badly at 360px, so every one
+ * of them stays on a single line.
+ */
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

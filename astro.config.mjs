@@ -1,5 +1,94 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { defineConfig, fontProviders } from "astro/config";
 
-// https://astro.build/config
-export default defineConfig({});
+const require = createRequire(import.meta.url);
+
+/**
+ * Cloudflare's Vite plugin runs the real workerd binary, which ships no
+ * win32-arm64 build. On that machine we drop the adapter so `astro dev` still
+ * works; Cloudflare's Linux builders always take the real path.
+ *
+ * Deliberately a capability check rather than a platform check — it stays
+ * correct the day Cloudflare ships an ARM Windows binary.
+ */
+function workerdAvailable() {
+  try {
+    require.resolve("workerd/package.json");
+    const { optionalDependencies } = require("workerd/package.json");
+    return Object.keys(optionalDependencies ?? {}).some((pkg) => {
+      try {
+        require.resolve(`${pkg}/package.json`);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+  } catch {
+    return false;
+  }
+}
+
+const useCloudflare = workerdAvailable();
+
+if (!useCloudflare) {
+  console.warn(
+    "[santapicker] workerd unavailable on this platform — building without the Cloudflare adapter.\n" +
+      "             Local dev uses node:sqlite; deploys on Cloudflare use the real D1 binding.",
+  );
+}
+
+const cloudflare = useCloudflare ? (await import("@astrojs/cloudflare")).default : null;
+
+/** Swaps the D1 binding for a node:sqlite file when workerd is unavailable. */
+const databaseModule = fileURLToPath(
+  new URL(useCloudflare ? "./src/lib/db/cf.ts" : "./src/lib/db/local.ts", import.meta.url),
+);
+
+export default defineConfig({
+  site: "https://thesantapicker.com",
+
+  // Static by default so the landing page — the only page that needs to rank —
+  // is plain HTML off the CDN. Only /e/, /r/ and /api/ opt into rendering.
+  output: "static",
+  ...(cloudflare ? { adapter: cloudflare() } : {}),
+
+  build: {
+    // The whole stylesheet is small enough to inline, which removes a
+    // render-blocking request on the LCP path.
+    inlineStylesheets: "always",
+  },
+
+  // Self-hosted, preloaded, and served from our own origin. `fallbacks` ending
+  // in a generic family lets Astro generate metric-matched fallback faces, so
+  // swapping to the real font causes no layout shift.
+  fonts: [
+    {
+      provider: fontProviders.fontsource(),
+      name: "Geist",
+      cssVariable: "--font-geist",
+      weights: [400, 500, 600],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["Helvetica Neue", "Helvetica", "system-ui", "sans-serif"],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: "Geist Mono",
+      cssVariable: "--font-geist-mono",
+      weights: [400, 500],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["ui-monospace", "SFMono-Regular", "monospace"],
+    },
+  ],
+
+  vite: {
+    resolve: {
+      alias: {
+        "virtual:santa-db": databaseModule,
+      },
+    },
+  },
+});
