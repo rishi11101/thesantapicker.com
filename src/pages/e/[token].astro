@@ -87,6 +87,14 @@ const revealAtLocal = event.reveal_at
       <p class="keep-note">
         Anyone with this link can manage the exchange. It doesn't show you anyone's match.
       </p>
+      {
+        /* Only when we actually sent one — otherwise this is a promise we didn't keep. */
+        event.organizer_email && (
+          <p class="keep-note">
+            Also emailed to {event.organizer_email} — check spam if it hasn't arrived.
+          </p>
+        )
+      }
     </section>
 
     <section class="stats" aria-label="Status">
@@ -168,6 +176,7 @@ const revealAtLocal = event.reveal_at
           })
         }
       </ul>
+      <p class="fineprint" data-email-note role="status" hidden></p>
       <p class="fineprint">
         The link is what's secret — never the message. Nothing here reveals a match, so
         it's safe to paste anywhere.

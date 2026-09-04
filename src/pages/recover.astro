@@ -66,8 +66,10 @@ import Layout from "../layouts/Layout.astro";
       const body = (await response.json()) as { message?: string; error?: string };
       // The success message is intentionally the same whether or not the address
       // matched anything, so this page can't be used to probe for accounts.
-      result.textContent =
-        body.message ?? body.error ?? "Something went wrong. Please try again.";
+      // Append the spam hint only on success — not onto an error message.
+      result.textContent = body.message
+        ? `${body.message} Check your spam folder if it doesn't arrive in a few minutes.`
+        : (body.error ?? "Something went wrong. Please try again.");
       result.hidden = false;
     } catch {
       result.textContent = "Couldn't reach the server. Check your connection.";

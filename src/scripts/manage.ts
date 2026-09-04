@@ -30,6 +30,7 @@ function setup(root: HTMLElement) {
 
   // ------------------------------------------------------- email everyone
   const emailAll = root.querySelector<HTMLButtonElement>("[data-email-all]");
+  const emailNote = root.querySelector<HTMLElement>("[data-email-note]");
   emailAll?.addEventListener("click", async () => {
     const original = emailAll.textContent;
     emailAll.disabled = true;
@@ -43,6 +44,15 @@ function setup(root: HTMLElement) {
     emailAll.textContent = result
       ? `Sent ${result.sent} of ${result.attempted}`
       : original;
+
+    // Aimed at the participants, not the organizer — they are the ones whose
+    // inbox the mail lands in. Only shown once something actually sent.
+    if (result && result.sent > 0 && emailNote) {
+      emailNote.textContent =
+        "Sent. Tell them to check their spam folder if it doesn't show up.";
+      emailNote.hidden = false;
+    }
+
     if (result) setTimeout(() => (emailAll.textContent = original), 4000);
   });
 
