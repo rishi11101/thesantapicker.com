@@ -20,9 +20,9 @@
   // value not repeated here is wiped on the next push. Secrets are stored
   // separately and survive — which is why RESEND_API_KEY is not listed.
   //
-  // Swap this to santa@thesantapicker.com once that domain is verified in Resend.
+  // Must stay on a domain verified in Resend, or every send fails with a 403.
   "vars": {
-    "EMAIL_FROM": "The Santa Picker <onboarding@resend.dev>"
+    "EMAIL_FROM": "The Santa Picker <santa@thesantapicker.com>"
   },
 
   "d1_databases": [
