@@ -2,7 +2,11 @@
 /**
  * The one piece of festivity in the whole design: a wrapped gift built from a
  * rounded square, a gold ribbon cross, and a knot. Inline SVG so it costs no
- * request and inherits currentColor sizing from the caller.
+ * request.
+ *
+ * Geometry is fixed in viewBox units rather than derived from `size`, so the
+ * ribbon-to-knot ratio stays right at 26px in the header and at 92px on the
+ * reveal card.
  */
 interface Props {
   size?: number;
@@ -10,8 +14,9 @@ interface Props {
 }
 
 const { size = 26, class: className } = Astro.props;
-const ribbon = Math.max(2, Math.round(size * 0.14));
-const knot = Math.max(3, Math.round(size * 0.16));
+
+const RIBBON = 15; // ribbon width, out of 100
+const KNOT = 15; // knot radius, out of 100 — deliberately wider than the ribbon
 ---
 
 <svg
@@ -23,8 +28,17 @@ const knot = Math.max(3, Math.round(size * 0.16));
   aria-hidden="true"
   focusable="false"
 >
-  <rect x="4" y="4" width="92" height="92" rx="26" fill="var(--red-600)"></rect>
-  <rect x={50 - ribbon * 100 / size / 2} y="4" width={ribbon * 100 / size} height="92" fill="var(--gold-500)"></rect>
-  <rect x="4" y={50 - ribbon * 100 / size / 2} width="92" height={ribbon * 100 / size} fill="var(--gold-500)"></rect>
-  <circle cx="50" cy="50" r={knot * 100 / size / 2} fill="var(--gold-500)"></circle>
+  <rect x="2" y="2" width="96" height="96" rx="27" fill="var(--red-600)"></rect>
+  <rect x={50 - RIBBON / 2} y="2" width={RIBBON} height="96" fill="var(--gold-500)"></rect>
+  <rect x="2" y={50 - RIBBON / 2} width="96" height={RIBBON} fill="var(--gold-500)"></rect>
+  <circle cx="50" cy="50" r={KNOT} fill="var(--gold-500)"></circle>
+  {/* A hairline of the wrap colour keeps the knot legible against the ribbon. */}
+  <circle
+    cx="50"
+    cy="50"
+    r={KNOT}
+    fill="none"
+    stroke="var(--red-600)"
+    stroke-width="3"
+    opacity="0.55"></circle>
 </svg>

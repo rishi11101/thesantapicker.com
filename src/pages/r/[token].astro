@@ -1,0 +1,414 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import GiftMark from "../../components/GiftMark.astro";
+import { getDatabase } from "virtual:santa-db";
+import { looksLikeToken } from "../../lib/tokens.ts";
+import { getReveal, markOpened } from "../../lib/queries.ts";
+
+export const prerender = false;
+
+/**
+ * A participant's private page.
+ *
+ * The match is NEVER rendered into this HTML. It is fetched over /api/participant
+ * only after the person chooses to reveal, which means:
+ *   - a countdown is enforced server-side, not merely hidden with CSS
+ *   - "view source" doesn't spoil the surprise
+ *   - a shoulder-surfer sees a closed gift, not a name
+ */
+const { token } = Astro.params;
+
+if (!looksLikeToken(token)) {
+  return new Response(null, { status: 404, statusText: "Not found" });
+}
+
+const db = getDatabase();
+const row = await getReveal(db, token);
+
+if (!row) {
+  return new Response(null, { status: 404, statusText: "Not found" });
+}
+
+// Guarded on NULL inside, so a revisit costs no write.
+await markOpened(db, token);
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$",
+  INR: "₹",
+  EUR: "€",
+  GBP: "£",
+  CAD: "$",
+  AUD: "$",
+};
+const symbol = CURRENCY_SYMBOLS[row.currency] ?? "";
+
+const locked = Boolean(row.reveal_at && row.reveal_at > Math.floor(Date.now() / 1000));
+const exchange = row.exchange_date
+  ? new Date(`${row.exchange_date}T00:00:00`).toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    })
+  : null;
+---
+
+<Layout
+  title={`Your Secret Santa — ${row.name}`}
+  description="Your private Secret Santa page."
+  noindex
+  minimalChrome
+  hideFooter
+>
+  <div
+    class="page wrap"
+    data-reveal
+    data-token={token}
+    data-reveal-at={row.reveal_at ?? ""}
+  >
+    <div class="panel">
+      <p class="badge mono">
+        <span class="dot" aria-hidden="true"></span>
+        Private page · for {row.name}
+      </p>
+
+      {/* ---------------------------------------------------- locked state */}
+      <div class="card locked" data-locked hidden={!locked}>
+        <p class="mono muted-on-dark">Matches unlock in</p>
+        <p class="countdown mono" data-countdown>—</p>
+        <p class="locked-note">Come back to this same link when the timer runs out.</p>
+      </div>
+
+      {/* ------------------------------------------------- pre-reveal state */}
+      <button class="card gift" type="button" data-open hidden={locked}>
+        <GiftMark size={92} />
+        <span class="gift-copy">Tap to reveal your match</span>
+        <span class="mono muted-on-dark">Only you see this</span>
+      </button>
+
+      {/* ---------------------------------------------------- revealed state */}
+      <div class="card result" data-result hidden>
+        <p class="mono result-label">You're gifting</p>
+        <p class="match" data-match></p>
+
+        <div class="hints" data-hints hidden>
+          <p class="mono hint-label">Their wishlist</p>
+          <p class="hint-text" data-hint-text></p>
+        </div>
+
+        <div class="tiles">
+          <div class="tile">
+            <p class="mono">Budget</p>
+            <p class="tile-value">{row.budget ? `${symbol}${row.budget}` : "Up to you"}</p>
+          </div>
+          <div class="tile">
+            <p class="mono">Exchange</p>
+            <p class="tile-value">{exchange ?? "Not set"}</p>
+          </div>
+        </div>
+
+        <button class="ghost" type="button" data-hide>Hide it again</button>
+      </div>
+
+      <p class="error" data-reveal-error role="alert" hidden></p>
+    </div>
+
+    {row.note && <p class="note">{row.note}</p>}
+
+    {/* --------------------------------------------------------- wishlist */}
+    <section class="wishlist">
+      <h2>Your wishlist</h2>
+      <p class="help">
+        Only the person gifting you sees this. A few specific ideas beat one vague one.
+      </p>
+      <textarea
+        class="wish-input"
+        data-wishlist
+        rows="3"
+        maxlength="600"
+        placeholder="Coffee beans, a good notebook, anything plant-related…"
+        aria-label="Your wishlist">{row.wishlist ?? ""}</textarea
+      >
+      <div class="wish-actions">
+        <button class="save" type="button" data-save-wishlist>Save wishlist</button>
+        <span class="mono saved" data-wishlist-saved hidden>Saved</span>
+      </div>
+    </section>
+
+    <p class="mono footer-note">
+      {row.group_name ?? "Secret Santa"} · Nobody else can open this page
+    </p>
+  </div>
+
+  {/* Inlined into the response by Astro — see the note on the manage page. */}
+  <script>
+    import "../../scripts/reveal.ts";
+  </script>
+</Layout>
+
+<style>
+  .wrap {
+    max-width: 560px;
+    margin-inline: auto;
+    padding-top: clamp(20px, 5vw, 40px);
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: clamp(20px, 5vw, 34px) clamp(16px, 4vw, 26px);
+    background: var(--green-900);
+    border-radius: 22px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    background: color-mix(in oklch, var(--ink-on-dark) 12%, transparent);
+    border: 1px solid color-mix(in oklch, var(--ink-on-dark) 18%, transparent);
+    border-radius: var(--r-pill);
+    color: var(--ink-on-dark);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--gold-500);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: clamp(24px, 6vw, 38px) 20px;
+    border-radius: var(--r-card);
+    text-align: center;
+  }
+
+  .muted-on-dark {
+    color: color-mix(in oklch, var(--ink-on-dark) 70%, transparent);
+  }
+
+  /* -------------------------------------------------------------- locked */
+  .locked {
+    background: var(--green-600);
+    border: 1px solid color-mix(in oklch, var(--ink-on-dark) 14%, transparent);
+    color: var(--ink-on-dark);
+  }
+
+  .locked .mono {
+    color: color-mix(in oklch, var(--ink-on-dark) 70%, transparent);
+  }
+
+  .countdown {
+    font-size: clamp(26px, 6vw, 36px);
+    letter-spacing: 0.04em;
+  }
+
+  .locked-note {
+    color: color-mix(in oklch, var(--ink-on-dark) 72%, transparent);
+    font-size: 14px;
+  }
+
+  /* ---------------------------------------------------------- pre-reveal */
+  .gift {
+    background: var(--green-600);
+    border: 1px solid color-mix(in oklch, var(--ink-on-dark) 14%, transparent);
+    color: var(--ink-on-dark);
+    cursor: pointer;
+    animation: ssBreathe 3.6s ease-in-out infinite;
+  }
+
+  .gift:hover {
+    background: color-mix(in oklch, var(--ink-on-dark) 6%, var(--green-600));
+  }
+
+  .gift-copy {
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  @keyframes ssBreathe {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  /* ------------------------------------------------------------ revealed */
+  .result {
+    position: relative; /* anchors the sparkles */
+    background: var(--bg-surface);
+    animation: ssPop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes ssPop {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .result-label {
+    color: var(--ink-faint);
+  }
+
+  .match {
+    font-size: clamp(30px, 6vw, 40px);
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--green-900);
+    text-wrap: balance;
+  }
+
+  .hints {
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .hint-label {
+    color: var(--ink-faint);
+  }
+
+  .hint-text {
+    margin-top: 6px;
+    color: var(--ink-muted);
+    font-size: 15px;
+    white-space: pre-wrap;
+  }
+
+  .tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tile {
+    flex: 1 1 130px;
+    padding: 10px 12px;
+    background: var(--fill-neutral);
+    border-radius: var(--r-chip);
+    text-align: left;
+  }
+
+  .tile .mono {
+    color: var(--ink-faint);
+    font-size: 10px;
+  }
+
+  .tile-value {
+    margin-top: 3px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .ghost {
+    padding: 8px 4px;
+    background: none;
+    border: 0;
+    color: var(--ink-faint);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .error {
+    color: var(--gold-500);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .note {
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+  /* ------------------------------------------------------------ wishlist */
+  .wishlist {
+    margin-top: 26px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  .help {
+    margin-top: 4px;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+
+  .wish-input {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border-field);
+    border-radius: var(--r-field);
+    color: var(--ink);
+    font: inherit;
+    resize: vertical;
+  }
+
+  .wish-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .save {
+    min-height: 44px;
+    padding: 0 18px;
+    background: var(--fill-neutral);
+    border: 0;
+    border-radius: var(--r-field);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .save:hover {
+    background: var(--fill-neutral-hover);
+  }
+
+  .saved {
+    color: var(--green-700);
+  }
+
+  .footer-note {
+    margin-top: var(--section-gap);
+    padding-bottom: 30px;
+    color: var(--ink-faint);
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gift {
+      animation: none;
+    }
+  }
+</style>

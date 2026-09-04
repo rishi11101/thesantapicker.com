@@ -10,8 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test test/**/*.test.ts",
-    "test:watch": "node --test --watch test/**/*.test.ts"
+    "test": "node --test",
+    "test:watch": "node --test --watch"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.0",

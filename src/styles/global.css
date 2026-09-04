@@ -161,6 +161,32 @@ textarea {
   border: 0;
 }
 
+/*
+ * Reveal sparkles. Created by reveal.ts, so they never get a scoping attribute.
+ * The anchor is positioned in the reveal page's own styles.
+ */
+.ss-sparkle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-pill);
+  pointer-events: none;
+  animation: ssSparkle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ssSparkle {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

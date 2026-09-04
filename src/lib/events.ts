@@ -34,9 +34,14 @@ export interface CreatedEvent {
 }
 
 export class DrawImpossibleError extends Error {
-  constructor(readonly blocked: number[]) {
+  // Written as a plain field rather than a parameter property: Node's
+  // type-stripping (which runs the test suite) rejects parameter properties.
+  blocked: number[];
+
+  constructor(blocked: number[]) {
     super("No valid draw exists for these exclusions");
     this.name = "DrawImpossibleError";
+    this.blocked = blocked;
   }
 }
 
