@@ -15,6 +15,16 @@
     "directory": "./dist"
   },
 
+  // Plain-text vars must live here, not only in the dashboard: `wrangler deploy`
+  // replaces the worker's vars with whatever this file declares, so a dashboard
+  // value not repeated here is wiped on the next push. Secrets are stored
+  // separately and survive — which is why RESEND_API_KEY is not listed.
+  //
+  // Swap this to santa@thesantapicker.com once that domain is verified in Resend.
+  "vars": {
+    "EMAIL_FROM": "The Santa Picker <onboarding@resend.dev>"
+  },
+
   "d1_databases": [
     {
       "binding": "DB",
