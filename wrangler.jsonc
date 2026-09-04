@@ -17,16 +17,14 @@
     {
       "binding": "DB",
       "database_name": "santapicker",
-      // Replace with the id shown after creating the database in the dashboard.
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "42cd38b0-6459-4a83-980b-9bb6fd4069c1"
     }
   ],
 
-  // Nightly purge of events past their 90-day life. 03:20 UTC keeps it away
-  // from the evening traffic peak in both IST and US timezones.
-  "triggers": {
-    "crons": ["20 3 * * *"]
-  },
+  // The nightly purge trigger is added in Phase 4, together with the
+  // scheduled() handler that serves it. Declaring the cron before the handler
+  // exists would just log a failed invocation every night.
+  // "triggers": { "crons": ["20 3 * * *"] },
 
   "observability": {
     "enabled": true
