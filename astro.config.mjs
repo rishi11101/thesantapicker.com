@@ -59,7 +59,13 @@ export default defineConfig({
   output: "static",
   adapter,
 
+  // Without these, /recover is emitted as /recover/index.html and every visit
+  // eats a 307 to add the trailing slash. `format: "file"` writes /recover.html
+  // so the URL in the footer is the URL that gets served.
+  trailingSlash: "never",
+
   build: {
+    format: "file",
     // The whole stylesheet is small enough to inline, which removes a
     // render-blocking request on the LCP path.
     inlineStylesheets: "always",

@@ -22,7 +22,19 @@ const {
   hideFooter = false,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site);
+/**
+ * `build.format: "file"` means the served path can arrive as `/recover.html` or
+ * `/index.html`. Publishing either verbatim would point Google at a URL nobody
+ * links to, so normalise to the clean form first.
+ */
+function toCanonicalPath(pathname: string): string {
+  const withoutExtension = pathname.replace(/\.html$/, "");
+  const withoutIndex = withoutExtension.replace(/\/index$/, "/");
+  // Strip a trailing slash, but never turn "/" into "".
+  return withoutIndex.replace(/(.+)\/$/, "$1") || "/";
+}
+
+const canonical = new URL(toCanonicalPath(Astro.url.pathname), Astro.site);
 ---
 
 <!doctype html>
