@@ -23,22 +23,25 @@ const {
 } = Astro.props;
 
 /**
- * `build.format: "file"` means the served path can arrive as `/recover.html` or
- * `/index.html`. Publishing either verbatim would point Google at a URL nobody
- * links to, so normalise to the clean form first.
+ * The one URL shape every signal on this site agrees on.
+ *
+ * Cloudflare serves `/about/` with a 200 and 307s `/about` onto it — see the
+ * trailingSlash note in astro.config.mjs. So the canonical tag, the Open Graph
+ * url and the path handed to Analytics all have to end in a slash: pointing any
+ * of them at the redirecting form is exactly how a site ends up with two URLs
+ * per page in Search Console.
  */
 function toCanonicalPath(pathname: string): string {
-  const withoutExtension = pathname.replace(/\.html$/, "");
-  const withoutIndex = withoutExtension.replace(/\/index$/, "/");
-  // Strip a trailing slash, but never turn "/" into "".
-  return withoutIndex.replace(/(.+)\/$/, "$1") || "/";
+  const withoutIndex = pathname.replace(/\/index\.html?$/, "/").replace(/\.html$/, "");
+  // Collapse whatever is on the end down to exactly one slash, "/" included.
+  return withoutIndex.replace(/\/*$/, "/");
 }
 
 /*
- * `build.format: "file"` means the served path arrives as "/about.html" or
- * "/index.html", so normalise once and reuse it for both the canonical tag and
- * the path reported to Analytics. Reporting the raw pathname would file the
- * homepage under "/index.html" and split every page's numbers in two.
+ * Normalised once and reused for both the canonical tag and the path reported
+ * to Analytics, so the two can never disagree. Reporting the raw pathname would
+ * file the homepage under "/index.html", and would split each page's numbers
+ * across "/about" and "/about/" the moment anyone linked to the wrong one.
  */
 const canonicalPath = toCanonicalPath(Astro.url.pathname);
 const canonical = new URL(canonicalPath, Astro.site);

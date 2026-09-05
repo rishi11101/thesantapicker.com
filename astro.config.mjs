@@ -81,8 +81,11 @@ export default defineConfig({
           return false;
         }
 
-        // Error pages are responses, not content worth crawling.
-        return pathname !== "/404" && pathname !== "/500";
+        // Error pages are responses, not content worth crawling. Compared with
+        // the trailing slash stripped, because `format: "directory"` would emit
+        // these as "/404/" if they were ever prerendered.
+        const bare = pathname.replace(/\/$/, "");
+        return bare !== "/404" && bare !== "/500";
       },
     }),
   ],
@@ -110,13 +113,27 @@ export default defineConfig({
    */
   compressHTML: true,
 
-  // Without these, /recover is emitted as /recover/index.html and every visit
-  // eats a 307 to add the trailing slash. `format: "file"` writes /recover.html
-  // so the URL in the footer is the URL that gets served.
-  trailingSlash: "never",
+  /*
+   * Trailing slashes are settled by Cloudflare, not by Astro.
+   *
+   * The Workers static-asset router (`html_handling`, default
+   * "auto-trailing-slash") reads the canonical form off the file names in dist:
+   * `about/index.html` makes /about/ the 200 and 307s /about onto it, while
+   * `about.html` does exactly the opposite. So `format: "directory"` below is
+   * the whole trailing-slash decision, and it works *with* Cloudflare's default
+   * instead of overriding `html_handling` to fight it.
+   *
+   * "ignore" here, never "always". Astro compiles its route patterns from this
+   * value, and "always" ends every pattern in `\/$` — which would stop
+   * /e/<token> and /r/<token> matching at all. Those URLs are already sitting
+   * in sent email and pasted in group chats. "ignore" compiles to `\/?$`, so a
+   * token link resolves with or without the slash, while the static pages are
+   * canonicalised by Cloudflare before Astro is ever reached.
+   */
+  trailingSlash: "ignore",
 
   build: {
-    format: "file",
+    format: "directory",
     // The whole stylesheet is small enough to inline, which removes a
     // render-blocking request on the LCP path.
     inlineStylesheets: "always",
