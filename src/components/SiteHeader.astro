@@ -51,6 +51,8 @@ const { minimal = false } = Astro.props;
     min-width: 0; /* lets the wordmark ellipsis instead of pushing the nav off */
     color: var(--ink);
     text-decoration: none;
+    /* Free height: the bar is already 60px, so padding costs no layout. */
+    padding-block: 8px;
   }
 
   .wordmark {
@@ -73,6 +75,9 @@ const { minimal = false } = Astro.props;
     color: var(--ink-muted);
     font-size: 15px;
     text-decoration: none;
+    /* 23px of text is under the 24px minimum tap target; the 60px bar has room
+       to spare, so this grows the hit area without moving anything. */
+    padding-block: 10px;
   }
 
   .nav a:hover {

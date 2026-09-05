@@ -636,5 +636,12 @@ const expires = new Date(event.expires_at * 1000).toLocaleDateString(undefined, 
   .expiry {
     margin-top: var(--section-gap);
     color: var(--ink-faint);
+    /*
+     * `.mono` sets `white-space: nowrap`, which is right for the short labels it
+     * was written for and wrong for a whole sentence — unwrapped, this line was
+     * 608px inside a 305px column and scrolled the entire page sideways on a
+     * phone. Sentences in mono have to be allowed to wrap.
+     */
+    white-space: normal;
   }
 </style>

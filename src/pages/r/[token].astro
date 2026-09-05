@@ -171,6 +171,16 @@ const exchange = row.exchange_date
     border: 1px solid color-mix(in oklch, var(--ink-on-dark) 18%, transparent);
     border-radius: var(--r-pill);
     color: var(--ink-on-dark);
+    /*
+     * This label embeds a name the organizer typed, up to 60 characters, so it
+     * is not the short fixed label `.mono`'s nowrap was written for — a real
+     * name pushed the pill to 442px and scrolled the page sideways. Let it wrap,
+     * and break a long unspaced name rather than overflow.
+     */
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   .dot {
@@ -274,6 +284,8 @@ const exchange = row.exchange_date
     letter-spacing: -0.03em;
     color: var(--green-900);
     text-wrap: balance;
+    /* Also a typed name: balance wraps between words but cannot break one. */
+    overflow-wrap: anywhere;
   }
 
   .hints {
@@ -404,6 +416,9 @@ const exchange = row.exchange_date
     padding-bottom: 30px;
     color: var(--ink-faint);
     text-align: center;
+    /* Carries a user-supplied group name, so it can be any length. See the
+       note on `.expiry` in the manage page: `.mono` would keep it on one line. */
+    white-space: normal;
   }
 
   @media (prefers-reduced-motion: reduce) {

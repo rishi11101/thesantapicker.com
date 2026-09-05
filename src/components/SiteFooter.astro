@@ -43,6 +43,13 @@ const year = new Date().getFullYear();
     color: var(--ink-muted);
     font-size: 14px;
     text-decoration: none;
+    /*
+     * Padded rather than pulled back with a negative margin: these wrap to two
+     * rows on a phone, and a negative margin would overlap the row above by
+     * more than the gap between them. A slightly taller footer is the cheaper
+     * trade, and the extra spacing reads better on mobile anyway.
+     */
+    padding-block: 10px;
   }
 
   .links a:hover {

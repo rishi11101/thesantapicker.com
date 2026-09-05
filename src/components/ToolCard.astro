@@ -269,12 +269,20 @@
   }
 
   .step-label {
-    padding: 0;
     border: 0;
     background: none;
     color: var(--ink-faint);
     text-align: left;
     cursor: pointer;
+    /*
+     * These jump you back a step, so they are real controls — but 11px mono
+     * text is only 17px tall, well under the 24px minimum tap target. Pad the
+     * button and pull the padding back out of the layout, so the hit area grows
+     * to 33px while the step bar keeps its exact height. Same trick as the
+     * remove `×` further down.
+     */
+    padding-block: 8px;
+    margin-block: -8px;
   }
 
   .step.is-active .step-label,
