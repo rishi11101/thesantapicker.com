@@ -22,6 +22,8 @@ export interface EventRow {
   note: string | null;
   created_at: number;
   expires_at: number;
+  /** Epoch seconds of a *confirmed* organizer-link send; NULL when none. */
+  organizer_emailed_at: number | null;
 }
 
 export interface RosterRow {
@@ -56,7 +58,7 @@ export async function getEventByOrganizerToken(
   return db
     .prepare(
       `SELECT id, group_name, budget, currency, exchange_date, reveal_at,
-              organizer_email, note, created_at, expires_at
+              organizer_email, note, created_at, expires_at, organizer_emailed_at
          FROM events
         WHERE organizer_token = ?`,
     )
@@ -140,6 +142,24 @@ export async function saveWishlist(
     .bind(wishlist || null, token)
     .run();
   return result.meta.changes > 0;
+}
+
+/**
+ * Record that the organizer link actually reached the mail provider.
+ *
+ * Only ever called after a send returns success, because the manage page reads
+ * this to decide whether it may claim the email was sent. Storing an address is
+ * not evidence that anything was delivered — conflating the two is what made
+ * the page promise mail that a missing API key had silently swallowed.
+ */
+export async function markOrganizerEmailed(
+  db: SantaDatabase,
+  eventId: string,
+): Promise<void> {
+  await db
+    .prepare(`UPDATE events SET organizer_emailed_at = ? WHERE id = ?`)
+    .bind(Math.floor(Date.now() / 1000), eventId)
+    .run();
 }
 
 export interface EventUpdate {

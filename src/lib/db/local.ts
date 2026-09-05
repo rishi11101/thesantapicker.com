@@ -31,7 +31,15 @@ function readMigrations(): string {
   return files.map((file) => readFileSync(join(MIGRATIONS_DIR, file), "utf8")).join("\n");
 }
 
-/** Run every migration. They are all `IF NOT EXISTS`, so this is safe to repeat. */
+/**
+ * Run every migration, once per schema version.
+ *
+ * Guarded by the fingerprint rather than run on every start: not every
+ * statement is repeatable. `CREATE TABLE IF NOT EXISTS` is, but
+ * `ALTER TABLE ... ADD COLUMN` is not — SQLite has no `IF NOT EXISTS` for it,
+ * so a second run would throw "duplicate column name" and take the dev server
+ * down on boot.
+ */
 function applyMigrations(db: DatabaseSync, sql: string): void {
   db.exec(sql);
   db.exec(`CREATE TABLE IF NOT EXISTS _schema_meta (key TEXT PRIMARY KEY, value TEXT)`);
@@ -107,10 +115,15 @@ export function getDatabase(): SantaDatabase {
   // D1 enforces foreign keys; SQLite does not by default. Without this the
   // ON DELETE CASCADE that the 90-day purge relies on would silently no-op.
   db.exec("PRAGMA foreign_keys = ON;");
-  applyMigrations(db, migrations);
-  db.prepare(`INSERT OR REPLACE INTO _schema_meta (key, value) VALUES ('migrations', ?)`).run(
-    fingerprint,
-  );
+
+  // Either the file is new, or it was just recreated above — both mean the
+  // schema is not there yet. An already-current database is left alone.
+  if (storedFingerprint(db) !== fingerprint) {
+    applyMigrations(db, migrations);
+    db.prepare(`INSERT OR REPLACE INTO _schema_meta (key, value) VALUES ('migrations', ?)`).run(
+      fingerprint,
+    );
+  }
 
   instance = {
     prepare: (sql: string) => wrapStatement(db, sql),

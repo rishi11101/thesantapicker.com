@@ -14,6 +14,7 @@ const {
   getReveal,
   getRoster,
   markOpened,
+  markOrganizerEmailed,
   markRevealed,
   purgeExpired,
   saveWishlist,
@@ -26,6 +27,7 @@ async function seed() {
     groupName: "Test Crew",
     budget: "25",
     currency: "INR",
+    organizerEmail: "organizer@example.com",
     participants: PEOPLE,
     exclusions: [{ a: 0, b: 1 }],
   });
@@ -36,6 +38,24 @@ describe("queries", () => {
   after(() => {
     closeDatabase();
     rmSync(TEST_DB, { force: true });
+  });
+
+  it("does not treat a stored organizer email as evidence one was sent", async () => {
+    // The manage page reads exactly this to decide whether it may say the link
+    // was emailed. Storing an address must never be enough on its own — that
+    // conflation had the page promising mail nobody ever sent.
+    const created = await seed();
+    const db = getDatabase();
+
+    const before = await getEventByOrganizerToken(db, created.organizerToken);
+    assert.ok(before);
+    assert.equal(before.organizer_email, "organizer@example.com");
+    assert.equal(before.organizer_emailed_at, null, "no send has happened yet");
+
+    await markOrganizerEmailed(db, before.id);
+
+    const after = await getEventByOrganizerToken(db, created.organizerToken);
+    assert.ok(after?.organizer_emailed_at, "a confirmed send is recorded");
   });
 
   it("never exposes assignments through the organizer's roster", async () => {

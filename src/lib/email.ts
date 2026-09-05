@@ -38,7 +38,13 @@ export function emailConfigured(): boolean {
 
 async function deliver(message: EmailMessage): Promise<SendResult> {
   const { apiKey, from } = config();
-  if (!apiKey) return { ok: false, reason: "not-configured" };
+  if (!apiKey) {
+    // Logged, not silent. This branch degrades the product without failing any
+    // request, which is exactly why it can go unnoticed — it once cost a whole
+    // debugging session that assumed a delivery problem rather than a missing key.
+    console.warn("email skipped: RESEND_API_KEY is not configured");
+    return { ok: false, reason: "not-configured" };
+  }
 
   try {
     const response = await fetch(RESEND_ENDPOINT, {

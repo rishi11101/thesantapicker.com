@@ -1,0 +1,15 @@
+-- thesantapicker.com — record whether the organizer link was actually emailed.
+--
+-- Apply by pasting into the D1 console (Cloudflare dashboard > Storage & Databases
+-- > D1 > santapicker > Console). Run it once: SQLite has no
+-- `ADD COLUMN IF NOT EXISTS`, so a second run fails with "duplicate column name".
+--
+-- Why this column exists: the manage page could previously only tell that an
+-- address had been *stored*, not that anything had been sent. So it claimed
+-- "Also emailed to ..." even when email was unconfigured and no request ever
+-- reached the provider — a promise the site had not kept, and one that sent a
+-- real debugging session chasing a delivery problem that did not exist.
+--
+-- NULL means "no confirmed send": never attempted, not configured, or rejected.
+-- Only a successful send writes a timestamp here.
+ALTER TABLE events ADD COLUMN organizer_emailed_at INTEGER;

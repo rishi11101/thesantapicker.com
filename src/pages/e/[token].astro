@@ -88,12 +88,23 @@ const revealAtLocal = event.reveal_at
         Anyone with this link can manage the exchange. It doesn't show you anyone's match.
       </p>
       {
-        /* Only when we actually sent one — otherwise this is a promise we didn't keep. */
-        event.organizer_email && (
-          <p class="keep-note">
-            Also emailed to {event.organizer_email} — check spam if it hasn't arrived.
-          </p>
-        )
+        /*
+         * Gated on a confirmed send, not on an address being stored. Those are
+         * different facts, and treating them as one made this line claim mail
+         * that a missing API key had silently dropped — so the one person who
+         * needed to save this link was told they didn't have to.
+         */
+        event.organizer_email &&
+          (event.organizer_emailed_at ? (
+            <p class="keep-note">
+              Also emailed to {event.organizer_email} — check spam if it hasn't arrived.
+            </p>
+          ) : (
+            <p class="keep-note">
+              We couldn't email {event.organizer_email}, so this link is the only copy —
+              save it somewhere now.
+            </p>
+          ))
       }
     </section>
 
