@@ -1,6 +1,7 @@
 // @ts-check
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 
 const require = createRequire(import.meta.url);
@@ -58,6 +59,33 @@ const rateLimitModule = fileURLToPath(
 
 export default defineConfig({
   site: "https://thesantapicker.com",
+
+  integrations: [
+    sitemap({
+      /*
+       * Generated at build time from the prerendered routes only.
+       *
+       * On-demand routes are already left out — the integration cannot see into
+       * SSR routes, so /e/, /r/, /404 and /500 never reach this filter. The
+       * filter is here anyway, because "the tool happens not to emit them" is
+       * the wrong thing to rely on when the URLs in question *are* the
+       * credentials: a reveal token in a public sitemap would hand a stranger
+       * somebody's match. Two independent reasons they can't leak is the right
+       * number for that.
+       */
+      filter: (page) => {
+        const { pathname } = new URL(page);
+
+        // Private: the token in these URLs is the credential, not a page name.
+        if (["/e/", "/r/", "/api/"].some((p) => pathname.startsWith(p))) {
+          return false;
+        }
+
+        // Error pages are responses, not content worth crawling.
+        return pathname !== "/404" && pathname !== "/500";
+      },
+    }),
+  ],
 
   // Static by default so the landing page — the only page that needs to rank —
   // is plain HTML off the CDN. Only /e/, /r/ and /api/ opt into rendering.

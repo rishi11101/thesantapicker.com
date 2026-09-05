@@ -34,7 +34,41 @@ function toCanonicalPath(pathname: string): string {
   return withoutIndex.replace(/(.+)\/$/, "$1") || "/";
 }
 
-const canonical = new URL(toCanonicalPath(Astro.url.pathname), Astro.site);
+/*
+ * `build.format: "file"` means the served path arrives as "/about.html" or
+ * "/index.html", so normalise once and reuse it for both the canonical tag and
+ * the path reported to Analytics. Reporting the raw pathname would file the
+ * homepage under "/index.html" and split every page's numbers in two.
+ */
+const canonicalPath = toCanonicalPath(Astro.url.pathname);
+const canonical = new URL(canonicalPath, Astro.site);
+
+const GA_ID = "G-SSC4WCN5EW";
+
+/*
+ * What Analytics is told about this page.
+ *
+ * A reveal or organizer URL *is* the credential — there are no accounts — so the
+ * raw path can never be reported. gtag defaults to sending the full location,
+ * which would put every token into the Analytics property, readable by anyone
+ * with access to it and included in any export. Collapsing the token to a
+ * placeholder keeps the pageview (these are the most engaged pages on the site)
+ * without the secret.
+ *
+ * The title is replaced for the same reason: "Your Secret Santa — Ann" and
+ * "Manage — <group name>" both carry names people typed in.
+ */
+const analyticsPath = canonicalPath
+  .replace(/^\/e\/[^/]+.*$/, "/e/:token")
+  .replace(/^\/r\/[^/]+.*$/, "/r/:token");
+
+const isPrivatePath = analyticsPath === "/e/:token" || analyticsPath === "/r/:token";
+const analyticsTitle = isPrivatePath
+  ? analyticsPath === "/e/:token"
+    ? "Organizer page"
+    : "Reveal page"
+  : title;
+const analyticsLocation = new URL(analyticsPath, Astro.url.origin).href;
 
 /** Absolute, because Open Graph consumers do not resolve relative image paths. */
 const ogImage = new URL("/og.png", Astro.site).href;
@@ -70,6 +104,8 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="SecretSanta" />
     <link rel="manifest" href="/site.webmanifest" />
+    {/* Points crawlers at the build-time sitemap. Harmless on noindex pages. */}
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     {/* Tints the browser chrome on Android to the page background. */}
     <meta name="theme-color" content="#F2EADB" />
 
@@ -101,6 +137,33 @@ const ogImage = new URL("/og.png", Astro.site).href;
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={description} />
           <meta name="twitter:image" content={ogImage} />
+        </>
+      )
+    }
+
+    {/*
+      Loaded only in a real build, so local development doesn't file itself as
+      traffic. `astro dev` will show no tag; `astro build` and production both do.
+    */}
+    {
+      import.meta.env.PROD && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+          <script
+            is:inline
+            define:vars={{ GA_ID, analyticsPath, analyticsTitle, analyticsLocation }}
+          >
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+            gtag("config", GA_ID, {
+              page_path: analyticsPath,
+              page_location: analyticsLocation,
+              page_title: analyticsTitle,
+            });
+          </script>
         </>
       )
     }
