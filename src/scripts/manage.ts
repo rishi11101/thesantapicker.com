@@ -5,6 +5,12 @@
  * modal is easy to dismiss by reflex, and this keeps the warning specific about
  * what is about to happen.
  */
+import {
+  fromLocalInputValue,
+  localNowInputValue,
+  toLocalInputValue,
+} from "../lib/localtime.ts";
+
 interface RosterChange {
   sent: number;
   attempted: number;
@@ -23,6 +29,16 @@ if (root) setup(root);
 function setup(root: HTMLElement) {
   const token = root.dataset.token ?? "";
   const origin = root.dataset.origin ?? window.location.origin;
+
+  // Filled in here rather than server-side, because only the browser knows which
+  // clock the organizer is reading. Rendering it on the server showed the time
+  // in UTC and then wrote that back on the next save.
+  const revealField = root.querySelector<HTMLInputElement>("[data-reveal-at]");
+  if (revealField) {
+    const epoch = Number(root.dataset.revealAtEpoch);
+    revealField.value = Number.isFinite(epoch) && epoch > 0 ? toLocalInputValue(epoch) : "";
+    revealField.min = localNowInputValue();
+  }
 
   // ------------------------------------------------------------ copy links
   for (const button of root.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
@@ -143,10 +159,7 @@ function setup(root: HTMLElement) {
   const errorBox = root.querySelector<HTMLElement>("[data-manage-error]");
 
   saveButton?.addEventListener("click", async () => {
-    const revealInput = value("[data-reveal-at]");
-    // datetime-local has no timezone, so it is read in the organizer's local
-    // time — which is what they meant when they typed it.
-    const revealAt = revealInput ? Math.floor(new Date(revealInput).getTime() / 1000) : null;
+    const revealAt = fromLocalInputValue(value("[data-reveal-at]"));
 
     saveButton.disabled = true;
     const ok = await send({
@@ -156,7 +169,7 @@ function setup(root: HTMLElement) {
       budget: value("[data-budget]"),
       currency: value("[data-currency]"),
       exchangeDate: value("[data-date]"),
-      revealAt: Number.isFinite(revealAt) ? revealAt : null,
+      revealAt,
       note: value("[data-note]"),
     });
     saveButton.disabled = false;

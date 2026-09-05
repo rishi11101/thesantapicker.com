@@ -61,9 +61,11 @@ const expires = new Date(event.expires_at * 1000).toLocaleDateString(undefined, 
   year: "numeric",
 });
 
-const revealAtLocal = event.reveal_at
-  ? new Date(event.reveal_at * 1000).toISOString().slice(0, 16)
-  : "";
+/*
+ * Deliberately NOT formatted here. A `datetime-local` input means the reader's
+ * own wall clock, and this renders in a Worker running on UTC — so the epoch is
+ * handed to the browser and manage.ts fills the field in. See lib/localtime.ts.
+ */
 ---
 
 <Layout title={`Manage — ${title}`} noindex minimalChrome>
@@ -73,6 +75,7 @@ const revealAtLocal = event.reveal_at
     data-token={token}
     data-origin={origin}
     data-manage-url={manageUrl}
+    data-reveal-at-epoch={event.reveal_at ?? ""}
   >
     <p class="mono eyebrow">Organizer page</p>
     <h1>{title}</h1>
@@ -275,7 +278,7 @@ const revealAtLocal = event.reveal_at
         </label>
         <label class="field-label span">
           Reveal matches at
-          <input class="field" data-reveal-at type="datetime-local" value={revealAtLocal} />
+          <input class="field" data-reveal-at type="datetime-local" />
           <span class="hint">
             Leave empty to let everyone see their match straight away. Set it and links
             show a countdown until then.

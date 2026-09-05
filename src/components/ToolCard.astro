@@ -152,6 +152,27 @@
 
       <div class="inner-card">
         <div class="inner-head">
+          <span class="inner-label">Reveal matches at</span>
+        </div>
+        <p class="help small">
+          Leave this empty and everyone sees their match the moment they open their link.
+          Set a time and their page shows a countdown until then.
+        </p>
+        {/*
+          No value read-out beside the label: unlike the budget chips, the input
+          itself already shows what was picked, and a full date *and* time in the
+          20px mono of `.inner-value` overflows the card at 320px.
+        */}
+        <input
+          class="field"
+          data-reveal-at
+          type="datetime-local"
+          aria-label="Reveal matches at"
+        />
+      </div>
+
+      <div class="inner-card">
+        <div class="inner-head">
           <span class="inner-label">Who can't draw whom</span>
         </div>
         <p class="help small">

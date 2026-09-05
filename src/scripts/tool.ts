@@ -6,6 +6,7 @@
  * UI, which keeps the bundle small and the page's LCP untouched.
  */
 import { MAX_PARTICIPANTS, MIN_PARTICIPANTS, checkFeasible } from "../lib/draw.ts";
+import { fromLocalInputValue, localNowInputValue } from "../lib/localtime.ts";
 
 interface Person {
   name: string;
@@ -20,6 +21,8 @@ interface Draft {
   budget: string;
   currency: string;
   date: string;
+  /** `datetime-local` value, i.e. the organizer's own wall clock, no timezone. */
+  revealAt: string;
   /** Index pairs into `people`, always stored with a < b. */
   exclusions: Array<[number, number]>;
 }
@@ -64,6 +67,7 @@ function setup(root: HTMLElement) {
   const currencySelect = $<HTMLSelectElement>("[data-currency]");
   const dateInput = $<HTMLInputElement>("[data-date]");
   const dateDisplay = $<HTMLElement>("[data-date-display]");
+  const revealInput = $<HTMLInputElement>("[data-reveal-at]");
 
   const exclusionList = $<HTMLUListElement>("[data-exclusions]");
   const pairPicker = $<HTMLElement>("[data-pair-picker]");
@@ -176,6 +180,10 @@ function setup(root: HTMLElement) {
     groupNameInput.value = state.groupName;
     organizerEmailInput.value = state.organizerEmail;
     dateInput.value = state.date;
+    revealInput.value = state.revealAt;
+    // Stops the picker offering a moment that has already passed, which the
+    // server would quietly discard as "no countdown".
+    revealInput.min = localNowInputValue();
     dateDisplay.textContent = state.date ? formatDate(state.date) : "Not set";
     currencySelect.value = state.currency;
 
@@ -200,6 +208,7 @@ function setup(root: HTMLElement) {
       ["People", String(state.people.length)],
       ["Budget", state.budget ? `${symbol}${state.budget}` : "None"],
       ["Exchange", state.date ? formatDate(state.date) : "Not set"],
+      ["Reveal", revealLabel(state.revealAt)],
       ["Rules", pluralise(state.exclusions.length, "pair") ?? "None"],
     ];
 
@@ -367,6 +376,7 @@ function setup(root: HTMLElement) {
           budget: state.budget || null,
           currency: state.currency,
           exchangeDate: state.date || null,
+          revealAt: revealEpoch(state.revealAt),
           organizerEmail: state.organizerEmail || null,
           participants: state.people.map((person) => ({
             name: person.name,
@@ -451,6 +461,11 @@ function setup(root: HTMLElement) {
     dateDisplay.textContent = state.date ? formatDate(state.date) : "Not set";
   });
 
+  revealInput.addEventListener("change", () => {
+    state.revealAt = revealInput.value;
+    save();
+  });
+
   pairOpen.addEventListener("click", () => {
     if (state.people.length < 2) return;
     renderPairOptions();
@@ -520,6 +535,7 @@ function loadDraft(): Draft {
     budget: "",
     currency: "USD",
     date: "",
+    revealAt: "",
     exclusions: [],
   };
 
@@ -557,6 +573,30 @@ function initials(name: string): string {
   const first = parts[0]?.[0] ?? "?";
   const second = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
   return (first + second).toUpperCase();
+}
+
+/**
+ * Epoch seconds for the draw request, or null when there is no countdown.
+ *
+ * A time already in the past is sent as null rather than as itself: the server
+ * discards past values anyway, so passing one through would leave the summary
+ * promising a countdown that never appears.
+ */
+function revealEpoch(local: string): number | null {
+  const at = fromLocalInputValue(local);
+  if (at === null || at * 1000 <= Date.now()) return null;
+  return at;
+}
+
+/** Reads the same way the reveal page will behave, so the summary cannot lie. */
+function revealLabel(local: string): string {
+  if (revealEpoch(local) === null) return "Straight away";
+  return new Date(local).toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 function formatDate(iso: string): string {
