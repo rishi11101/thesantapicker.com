@@ -1,0 +1,221 @@
+---
+/**
+ * The landing page's body copy — the only substantial prose on the site, and
+ * the reason the page can rank for anything.
+ *
+ * Every claim here is one the product actually keeps: the 1/e figure, the
+ * single-loop draw, the 90-day expiry and the one-person splice all describe
+ * real behaviour in src/lib. If any of that changes, this copy changes with it.
+ */
+---
+
+<section class="about page" aria-labelledby="about-title">
+  <div class="prose">
+    <h2 id="about-title">A Secret Santa generator that skips the sign-up</h2>
+
+    <p>
+      The traditional version needs everyone in one room and a bowl of folded paper. That
+      stopped being practical the moment half the team started working from home, or the
+      family spread itself across three cities. An online Secret Santa generator does the
+      same job — it shuffles in a browser instead of a hat, and hands each person a private
+      link instead of a slip of paper.
+    </p>
+
+    <p>
+      This one is free, runs on a phone, and asks nobody to make an account. You add the
+      names, press draw, and get back one link per person. Each link shows that person their
+      giftee and nothing else — paste them straight into WhatsApp, Slack or a group chat, and
+      you're done before the Christmas party invite has gone out.
+    </p>
+
+    <h3>Nobody has to hand over an email — including you</h3>
+
+    <p>
+      Most gift exchange sites want an address before they'll do anything. That sounds
+      harmless until you're the one chasing eleven colleagues for theirs, or explaining to
+      an aunt why a website needs her inbox to tell her whose name she drew. Every extra
+      step costs you people, and the people it costs are usually the ones you most wanted
+      to include.
+    </p>
+
+    <p>So this works as a Secret Santa generator, no email required:</p>
+
+    <ul>
+      <li>
+        <strong>Participants need nothing at all.</strong> No account, no app, no address —
+        just a link that opens in whatever browser they already have.
+      </li>
+      <li>
+        <strong>You don't either.</strong> Your organizer page is a URL. Bookmark it, or
+        paste it somewhere you'll find it again.
+      </li>
+      <li>
+        <strong>Email stays optional.</strong> Add your address if you'd like the organizer
+        link mailed to you, so a closed tab can't lose the exchange. That's the only thing
+        we'd ever send you.
+      </li>
+    </ul>
+
+    <p>
+      As a gift exchange generator, no email is needed at any point — the whole thing is
+      really just a link generator, and links already work everywhere your group talks.
+    </p>
+
+    <h3>What makes a draw actually fair</h3>
+
+    <p>
+      Shuffling is easy. Shuffling <em>well</em> takes more care than it looks, and it is
+      most of what this tool does:
+    </p>
+
+    <ul>
+      <li>
+        <strong>Nobody draws themselves.</strong> This is the one people assume is free. It
+        isn't: shuffle a list at random and roughly two times in three, at least one person
+        ends up holding their own name.
+      </li>
+      <li>
+        <strong>No mutual pairs.</strong> If Ravi gets Priya and Priya gets Ravi, the draw
+        reads as broken even though it's technically valid. Everyone is arranged in one
+        loop instead, so the gifts travel in a circle and never bounce between two people.
+      </li>
+      <li>
+        <strong>Exclusions are kept, or you're told before you draw.</strong> Couples,
+        siblings, desk neighbours who already buy each other coffee — mark them and they
+        won't be matched. Used as a Secret Santa generator with exclusions, it checks
+        whether your rules still leave a valid draw <em>while you add them</em>. If they
+        don't, the button stays disabled and names the person nobody can gift, rather than
+        failing after you've entered forty names.
+      </li>
+    </ul>
+
+    <h3>Wishlists, so people get something they'd actually use</h3>
+
+    <p>
+      Every private page has room for a short Secret Santa wishlist. Three or four specific
+      things beat one vague one — a brand of coffee, a book you've been meaning to read, the
+      board game you keep borrowing. Only the person gifting you ever sees it, and you never
+      find out who that is. It's the cheapest fix for the vaguely disappointing scented
+      candle that nobody asked for.
+    </p>
+
+    <h3>The organizer is playing too</h3>
+
+    <p>
+      Most tools quietly assume whoever set the exchange up doesn't mind knowing all the
+      answers. Usually they do mind, because they're in the draw as well. Your organizer
+      page never shows you the pairings — not anyone else's, and not your own. That's
+      enforced in the database queries, not just hidden in the page, which is what makes
+      this a genuinely anonymous Secret Santa generator rather than one that merely looks
+      like it.
+    </p>
+
+    <p>As the Secret Santa organizer you can still do everything the job actually needs:</p>
+
+    <ul>
+      <li>See who has opened their link and who still hasn't.</li>
+      <li>Change the budget, the date, or the note everyone sees.</li>
+      <li>Set a reveal time, so nobody can peek before the party.</li>
+      <li>Add someone who joined late, or remove someone who dropped out.</li>
+    </ul>
+
+    <p>
+      That last one is worth spelling out. Adding or removing one person doesn't redraw the
+      group — it splices the loop, so exactly one other person's giftee changes, and you're
+      told who to message. Everyone else keeps the name they've already opened.
+    </p>
+
+    <h3>Whatever you call it</h3>
+
+    <p>
+      Go looking for a tool like this and you'll find it filed under half a dozen names — a
+      Secret Santa picker, a Secret Santa randomizer, a Secret Santa assigner, a Secret Santa
+      name generator, a draw names generator. They all describe one job: take a list of
+      names, pair everyone off fairly, and tell each person only their own half of the
+      answer. Most people arrive here in the run-up to Christmas, and the office draw in the
+      first week of December is what this was built for. It isn't only for December, though —
+      the same draw works for birthdays, book swaps, farewell gifts, or a summer team
+      exchange where "Santa" is doing a lot of seasonal heavy lifting.
+    </p>
+
+    <h3>Your list doesn't stick around</h3>
+
+    <p>
+      Every exchange deletes itself 90 days after it's created — names, wishlists, links,
+      all of it — and a nightly job does the deleting. There's no account to close, because
+      there was never an account. If you want it gone sooner, there's a delete button on
+      your organizer page that takes effect immediately.
+    </p>
+  </div>
+</section>
+
+<style>
+  .about {
+    margin-top: var(--section-gap);
+  }
+
+  /*
+   * Narrower than the 1080px page container: prose needs a measure of roughly
+   * 65-75 characters to stay readable, and the page grid is far wider than that.
+   */
+  .prose {
+    max-width: 680px;
+    /* Centred to sit under the hero and the tool card, both of which are
+       centred columns narrower than the 1080px page. The text inside stays
+       left-aligned — centred prose is miserable to read. */
+    margin-inline: auto;
+  }
+
+  h3 {
+    margin-top: 30px;
+    font-size: clamp(18px, 2.4vw, 21px);
+  }
+
+  p {
+    margin-top: 14px;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  .prose > h2 + p {
+    margin-top: 16px;
+  }
+
+  ul {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  li {
+    position: relative;
+    padding-left: 22px;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* A gold marker rather than a bullet glyph — the one festive note in the copy. */
+  li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 11px;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--gold-500);
+  }
+
+  strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  em {
+    font-style: italic;
+  }
+</style>

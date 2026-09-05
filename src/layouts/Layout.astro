@@ -35,6 +35,9 @@ function toCanonicalPath(pathname: string): string {
 }
 
 const canonical = new URL(toCanonicalPath(Astro.url.pathname), Astro.site);
+
+/** Absolute, because Open Graph consumers do not resolve relative image paths. */
+const ogImage = new URL("/og.png", Astro.site).href;
 ---
 
 <!doctype html>
@@ -63,10 +66,37 @@ const canonical = new URL(toCanonicalPath(Astro.url.pathname), Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#F2EADB" />
 
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta name="twitter:card" content="summary_large_image" />
+    {
+      /*
+       * Social cards only on public pages.
+       *
+       * Reveal and manage URLs are secrets, and a rich preview is the opposite
+       * of what you want when one gets pasted into a group chat: the card would
+       * announce the participant's name, or the group's, to the whole room. A
+       * bare link says nothing.
+       */
+      !noindex && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="The Santa Picker" />
+          <meta property="og:locale" content="en_US" />
+          <meta property="og:url" content={canonical.href} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta
+            property="og:image:alt"
+            content="The Santa Picker — draw Secret Santa names in about a minute"
+          />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={ogImage} />
+        </>
+      )
+    }
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

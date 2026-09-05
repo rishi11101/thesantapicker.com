@@ -1,0 +1,90 @@
+---
+/**
+ * Three steps, mirroring the three panels of the tool card above it.
+ *
+ * Linked from the header and footer as /#how-it-works, so the id has to stay
+ * put — global.css gives section[id] the scroll-margin the sticky header needs.
+ */
+const STEPS = [
+  {
+    n: "01",
+    title: "Add everyone's names",
+    body: "Type them in, or paste a whole list at once — one name per line. Three people is the minimum, and 200 is the ceiling. Include yourself; organizers are players too.",
+  },
+  {
+    n: "02",
+    title: "Set the rules",
+    body: "A budget, an exchange date, a reveal time, and any pairs who shouldn't be matched with each other. All of it is optional, and all of it shows up on everyone's page.",
+  },
+  {
+    n: "03",
+    title: "Send everyone their link",
+    body: "Press draw and you get one private link per person. Paste them into WhatsApp, Slack, a group chat, or an email — wherever your group already talks.",
+  },
+];
+---
+
+<section class="how page" id="how-it-works" aria-labelledby="how-title">
+  <h2 id="how-title">How it works</h2>
+  <p class="lede">Three steps, about a minute, no account at any point.</p>
+
+  <ol class="cards">
+    {
+      STEPS.map((step) => (
+        <li class="card">
+          <p class="mono num">{step.n}</p>
+          <h3>{step.title}</h3>
+          <p class="body">{step.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .how {
+    margin-top: var(--section-gap);
+  }
+
+  .lede {
+    margin-top: 10px;
+    color: var(--ink-muted);
+    font-size: 16px;
+  }
+
+  .cards {
+    display: grid;
+    /* auto-fit so three cards sit in a row on desktop and stack on a phone,
+       with no media query doing the work. */
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    padding: 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+  }
+
+  .num {
+    color: var(--red-600);
+  }
+
+  h3 {
+    margin-top: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .body {
+    margin-top: 8px;
+    color: var(--ink-muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+</style>

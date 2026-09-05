@@ -1,0 +1,163 @@
+---
+/**
+ * FAQ, linked from the header and footer as /#faq.
+ *
+ * Built on native <details>/<summary> rather than a JS accordion. That buys
+ * keyboard support, correct semantics and — the reason that matters here —
+ * find-in-page: Chrome opens a closed <details> when Ctrl+F matches inside it,
+ * so nobody loses an answer to a collapsed panel. A div-and-JS accordion gets
+ * all three wrong unless you rebuild them by hand.
+ *
+ * The answers are in the HTML whether a panel is open or shut, so they are
+ * indexed exactly like body copy.
+ *
+ * QUESTIONS is the single source of truth: it renders the visible list *and*
+ * the FAQPage JSON-LD below, so the structured data can never drift from what
+ * the page actually says — which is the thing Google penalises.
+ */
+const QUESTIONS = [
+  {
+    q: "How to pick names for Secret Santa virtually?",
+    a: "Add everyone's names above, press draw, and send each person their private link. The draw runs on our side, so nobody needs to be in the same room — or even online at the same time. Each person opens their own link and sees only who they're gifting.",
+  },
+  {
+    q: "How to share results from a Secret Santa generator?",
+    a: "You don't share the results — that would spoil it. You share links. After the draw, your organizer page lists one private link per person, each with a Copy, WhatsApp and email button. “Copy all” gives you the whole list as name-and-link lines, ready to paste wherever you're sending them.",
+  },
+  {
+    q: "Can Secret Santa work with an odd number of people?",
+    a: "Yes — odd or even makes no difference. Everyone is arranged in a single loop, so the last person gifts the first and nobody is left over. Three people is the minimum (with two, you'd both work it out instantly) and 200 is the ceiling.",
+  },
+  {
+    q: "Can I stop two people (like a couple) from drawing each other?",
+    a: "Yes, that's what exclusion rules are for. On the rules step, add a pair and they'll never be matched in either direction — useful for couples, siblings, or two people who already buy each other coffee every week. If your rules leave no valid draw, the Draw button stays disabled and names the person nobody can gift, so you find out before you've entered forty names.",
+  },
+  {
+    q: "Can the organizer see who got who?",
+    a: "No. Your organizer page never loads the pairings — not anyone else's, and not your own. That's enforced in the database queries rather than hidden in the page, so there's nothing to reveal by viewing the source. You can see who has opened their link; you can't see what they saw.",
+  },
+  {
+    q: "How to do Secret Santa via WhatsApp?",
+    a: "Run the draw here, then use the WhatsApp button beside each name on your organizer page. It opens a chat with that person's message and private link already written — pick the contact, send, move to the next. One thing to avoid: never paste the links into the group chat itself, because anyone in the group could open somebody else's.",
+  },
+  {
+    q: "Is using a Secret Santa generator free?",
+    a: "Yes, completely. No account, no card, no paid tier holding features back. Adding your email is optional and only used to send you your organizer link, so a closed tab can't lose the exchange.",
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: QUESTIONS.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+---
+
+<section class="faq page" id="faq" aria-labelledby="faq-title">
+  <div class="inner">
+    <h2 id="faq-title">Questions people ask</h2>
+
+    <div class="list">
+    {
+      QUESTIONS.map((item) => (
+          <details class="item">
+            <summary>
+              <span class="q">{item.q}</span>
+            </summary>
+            <p class="a">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+
+<style>
+  .faq {
+    margin-top: var(--section-gap);
+  }
+
+  /* One column for the heading and the list, so the two line up — and so the
+     whole section sits under the prose column above it rather than beside it. */
+  .inner {
+    max-width: 680px;
+    margin-inline: auto;
+  }
+
+  .list {
+    margin-top: 18px;
+  }
+
+  .item {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .item:last-child {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    /* 18px of padding takes the row well past the 44px touch minimum. */
+    padding: 18px 2px;
+    cursor: pointer;
+    /* Both are needed: Safari uses the -webkit marker, everyone else list-style. */
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .q {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  /* Chevron drawn from two borders — no icon file, no extra request. */
+  summary::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-right: 2px solid var(--ink-faint);
+    border-bottom: 2px solid var(--ink-faint);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 180ms ease;
+  }
+
+  .item[open] summary::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  summary:hover .q {
+    color: var(--green-900);
+  }
+
+  /* The outline belongs on the whole row, not the inner span. */
+  summary:focus-visible {
+    outline: 2px solid var(--green-700);
+    outline-offset: -2px;
+    border-radius: var(--r-chip);
+  }
+
+  .a {
+    margin: 0;
+    padding: 0 34px 20px 2px;
+    color: var(--ink-muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+</style>

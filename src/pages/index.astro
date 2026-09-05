@@ -1,12 +1,51 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ToolCard from "../components/ToolCard.astro";
+import HowItWorks from "../components/HowItWorks.astro";
+import AboutTool from "../components/AboutTool.astro";
+import Faq from "../components/Faq.astro";
 
 // Static HTML off the CDN — no adapter work, no database, nothing to block the
 // LCP text. The tool card is server-rendered too; only its behaviour is JS.
+
+/**
+ * Tells search engines what this page *is* — a free browser tool, not an article
+ * about one. Only claims that are true and checkable from the page itself.
+ */
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "The Santa Picker",
+  alternateName: "Secret Santa Generator",
+  url: "https://thesantapicker.com/",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any (web browser)",
+  browserRequirements: "Requires JavaScript",
+  description:
+    "A free Secret Santa generator. Draw names online, set exclusions, add wishlists, " +
+    "and give everyone a private link — no account and no email required.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  featureList: [
+    "Random Secret Santa draw with no self-matches",
+    "Exclusion rules for couples and family members",
+    "Private reveal link for every participant",
+    "Wishlists visible only to the person gifting you",
+    "Optional reveal countdown",
+    "No account or email required",
+  ],
+};
+
+const description =
+  "Free Secret Santa generator. Draw names online in about a minute, set exclusions " +
+  "and wishlists, and give everyone a private link — no signup, no email needed.";
 ---
 
-<Layout title="Secret Santa Generator — free, no signup | The Santa Picker">
+<Layout
+  title="Secret Santa Generator — free, no signup | The Santa Picker"
+  description={description}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+
   <section class="hero page">
     <h1>Secret Santa Generator</h1>
     <p class="lede">
@@ -16,6 +55,9 @@ import ToolCard from "../components/ToolCard.astro";
   </section>
 
   <ToolCard />
+  <HowItWorks />
+  <AboutTool />
+  <Faq />
 </Layout>
 
 <style>

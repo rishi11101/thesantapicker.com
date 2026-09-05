@@ -161,7 +161,7 @@ Mono truncated URL + `Copy link`. On copy: label swaps to `Copied` for 1.6s, no 
 
 ### How it works / FAQ / footer
 How it works: three bordered cards, mono `01/02/03` in red, 17/600 title, 15/1.5 body.
-FAQ: plain `border-top` list — question 16/500, answer 15/1.55 muted. No accordions; four answers are short enough to read, and the text stays crawlable.
+FAQ: `border-top` list of native `<details>`/`<summary>` — question 16/500, answer 15/1.55 muted, chevron rotating on `[open]`. Native rather than a JS accordion so keyboard support and Ctrl+F-opens-the-panel come for free; the answers sit in the HTML either way, so they stay crawlable. (Originally specced as a plain open list, on the assumption of four short answers — at seven-plus it became a wall of text.)
 Footer: hairline top, mono wordmark line left, three links right, both wrap.
 
 ---
