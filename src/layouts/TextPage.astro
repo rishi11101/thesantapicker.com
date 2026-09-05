@@ -142,6 +142,27 @@ const { title, description, heading, standfirst, updated } = Astro.props;
     font-size: 14px;
   }
 
+  /*
+   * A standalone value to copy — an email address, not a link, so nobody gets a
+   * mail client thrown at them. `user-select: all` makes one click or tap take
+   * the whole address, since a double-click stops at the @.
+   *
+   * Lives here rather than in the page because slotted content sits inside this
+   * layout's `.doc .body`, and a scoped rule in the page can't reach those two
+   * ancestors — Astro scopes every compound selector to the component that
+   * authored it.
+   */
+  .doc .body .address {
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: clamp(18px, 2.6vw, 21px);
+    font-weight: 500;
+    /* Full-strength ink: this is what the reader came for. */
+    color: var(--ink);
+    user-select: all;
+    overflow-wrap: anywhere;
+  }
+
   /* A quiet closing block — used for the "who runs this" note and similar. */
   .doc .body .aside {
     margin-top: 30px;

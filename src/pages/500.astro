@@ -1,0 +1,155 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { CONTACT_EMAIL } from "../lib/site.ts";
+
+/**
+ * Shown when something throws while rendering an on-demand route — in practice
+ * that means the manage or reveal page failed to reach D1.
+ *
+ * On demand, like 404: a prerendered 500 is never reached, because this page
+ * only exists to replace a response the server failed to produce.
+ *
+ * The audience matters here. Whoever lands on this has just watched their
+ * organizer page fail, and their first thought is that the exchange is gone. It
+ * almost certainly isn't — a read failing doesn't delete anything — so saying so
+ * is the most useful thing this page can do.
+ */
+export const prerender = false;
+
+interface Props {
+  error?: unknown;
+}
+
+const { error } = Astro.props;
+
+/*
+ * Logged, never rendered. Astro hands us the real error, and a stack trace
+ * describes how the server is put together — and on this site a failing request
+ * can carry a reveal token in its URL. Observability is on for the Worker, so
+ * the console is where this belongs and the page stays generic.
+ */
+console.error("500 while rendering", Astro.url.pathname, error);
+
+Astro.response.status = 500;
+Astro.response.statusText = "Internal server error";
+
+/** Retrying the same URL is the fix in the common case: a transient D1 blip. */
+const retryPath = Astro.url.pathname + Astro.url.search;
+---
+
+<Layout title="Something went wrong — The Santa Picker" noindex>
+  <section class="page wrap">
+    <p class="mono eyebrow">500</p>
+    <h1>Something went wrong on our end</h1>
+    <p class="lede">
+      This one is us, not you. The page couldn't be loaded just now.
+    </p>
+
+    <div class="reassure">
+      <p class="reassure-title">Your exchange is almost certainly fine.</p>
+      <p>
+        Nothing here deletes an exchange, and a page failing to load doesn't change
+        any of the data behind it. Every link that worked before still works — including
+        the one you just used.
+      </p>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-green" href={retryPath}>Try again</a>
+      <a class="btn btn-ghost" href="/">Go to the homepage</a>
+    </div>
+
+    <p class="fineprint">
+      If it keeps happening, tell us what you were doing and we'll look into it —
+      <span class="mail">{CONTACT_EMAIL}</span>. Please don't include anyone's private
+      link in the message.
+    </p>
+  </section>
+</Layout>
+
+<style>
+  .wrap {
+    max-width: 620px;
+    margin-inline: auto;
+    padding-top: clamp(28px, 6vw, 60px);
+  }
+
+  .eyebrow {
+    color: var(--red-600);
+  }
+
+  h1 {
+    margin-top: 8px;
+    font-size: clamp(28px, 5vw, 42px);
+  }
+
+  .lede {
+    margin-top: 12px;
+    color: var(--ink-muted);
+    font-size: 17px;
+  }
+
+  .reassure {
+    margin-top: 22px;
+    padding: 16px 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+  }
+
+  .reassure-title {
+    font-weight: 500;
+  }
+
+  .reassure p + p {
+    margin-top: 8px;
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--r-field);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .btn-green {
+    background: var(--green-900);
+    color: var(--ink-on-dark);
+  }
+
+  .btn-ghost {
+    background: none;
+    border: 1px solid color-mix(in oklch, var(--green-900) 18%, transparent);
+    color: var(--ink);
+  }
+
+  .fineprint {
+    margin-top: 20px;
+    color: var(--ink-faint);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .mail {
+    font-family: var(--font-mono);
+    color: var(--ink-muted);
+    /* Selectable in one gesture, same as the contact page. */
+    user-select: all;
+    overflow-wrap: anywhere;
+  }
+</style>

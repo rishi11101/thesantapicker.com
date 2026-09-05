@@ -64,6 +64,24 @@ export default defineConfig({
   output: "static",
   adapter,
 
+  /*
+   * Astro 7 changed the `compressHTML` default from `true` to `"jsx"`, which
+   * strips template whitespace using JSX rules instead of HTML ones. Under JSX
+   * rules a newline between text and an inline tag is deleted outright, so
+   *
+   *     ... or the
+   *     <a href="/contact">contact page</a>.
+   *
+   * rendered as "thecontact page". That is fine for app markup and wrong for
+   * prose, and this site is mostly prose.
+   *
+   * `true` keeps the compression but follows HTML's rules, collapsing runs of
+   * whitespace to the single space the sentence needs. The alternative — an
+   * explicit {" "} at every such line break — is a trap that has to be
+   * remembered in every paragraph anyone writes from now on.
+   */
+  compressHTML: true,
+
   // Without these, /recover is emitted as /recover/index.html and every visit
   // eats a 307 to add the trailing slash. `format: "file"` writes /recover.html
   // so the URL in the footer is the URL that gets served.
