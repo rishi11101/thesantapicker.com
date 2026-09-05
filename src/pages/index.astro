@@ -8,11 +8,7 @@ import ToolCard from "../components/ToolCard.astro";
 
 <Layout title="Secret Santa Generator — free, no signup | The Santa Picker">
   <section class="hero page">
-    <p class="badge mono">
-      <span class="dot" aria-hidden="true"></span>
-      Free · No signup · Private links
-    </p>
-    <h1>Draw Secret Santa names in about a minute.</h1>
+    <h1>Secret Santa Generator</h1>
     <p class="lede">
       Add everyone, set a budget, and draw. Each person gets their own private link — no
       accounts, no emails required, nobody sees anyone else's match.
@@ -30,28 +26,15 @@ import ToolCard from "../components/ToolCard.astro";
     text-align: center;
   }
 
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 18px;
-    padding: 8px 14px;
-    border-radius: var(--r-pill);
-    background: color-mix(in oklch, var(--green-700) 9%, transparent);
-    color: var(--green-900);
-  }
-
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: var(--r-pill);
-    background: var(--gold-500);
+  /* A shorter h1 than the global hero scale was tuned for, so step it down. */
+  .hero h1 {
+    font-size: clamp(30px, 6vw, 48px);
   }
 
   .lede {
     margin-top: 18px;
     color: var(--ink-muted);
-    font-size: clamp(16px, 2vw, 19px);
+    font-size: clamp(15px, 1.9vw, 17px);
     line-height: 1.55;
   }
 
