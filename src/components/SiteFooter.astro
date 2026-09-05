@@ -1,58 +1,145 @@
 ---
+import GiftMark from "./GiftMark.astro";
+
 const year = new Date().getFullYear();
+
+/**
+ * Two groups rather than one row.
+ *
+ * This started as three links and now carries seven. Past about four, a single
+ * wrapping line stops reading as a list and starts reading as a sentence that
+ * has gone wrong — grouping them gives each link a heading that says what kind
+ * of thing it is.
+ */
+const GROUPS = [
+  {
+    title: "The tool",
+    links: [
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/#faq", label: "FAQ" },
+      { href: "/recover", label: "Lost your link?" },
+    ],
+  },
+  {
+    title: "Site",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+    ],
+  },
+];
 ---
 
 <footer class="site-footer">
   <div class="page inner">
-    <p class="mono line">The Santa Picker · {year}</p>
-    <nav class="links">
-      <a href="/recover">Lost your link?</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/#how-it-works">How it works</a>
-      <a href="/#faq">FAQ</a>
-    </nav>
+    <div class="brand">
+      <a class="mark" href="/" aria-label="The Santa Picker home">
+        <GiftMark size={22} />
+        <span class="wordmark">The Santa Picker</span>
+      </a>
+      <p class="blurb">
+        A free Secret Santa generator. No accounts, private links, and every exchange
+        deletes itself after 90 days.
+      </p>
+    </div>
+
+    <div class="groups">
+      {
+        GROUPS.map((group) => (
+          <nav class="group" aria-label={group.title}>
+            <p class="mono title">{group.title}</p>
+            <ul>
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
   </div>
+
+  <p class="page line mono">The Santa Picker · {year}</p>
 </footer>
 
 <style>
   .site-footer {
     margin-top: var(--section-gap);
     border-top: 1px solid var(--hairline);
-    padding-block: 26px 34px;
+    padding-block: 34px 30px;
   }
 
   .inner {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: 12px 20px;
+    gap: 30px 40px;
   }
 
-  .line {
+  /* Takes the full width on a phone, then shares the row once there is space. */
+  .brand {
+    flex: 1 1 260px;
+    max-width: 340px;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink);
+    text-decoration: none;
+    padding-block: 4px;
+  }
+
+  .wordmark {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .blurb {
+    margin-top: 10px;
+    color: var(--ink-faint);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px clamp(30px, 6vw, 64px);
+  }
+
+  .title {
     color: var(--ink-faint);
   }
 
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: clamp(10px, 2vw, 22px);
+  .group ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .links a {
+  .group a {
+    display: block;
     color: var(--ink-muted);
     font-size: 14px;
     text-decoration: none;
-    /*
-     * Padded rather than pulled back with a negative margin: these wrap to two
-     * rows on a phone, and a negative margin would overlap the row above by
-     * more than the gap between them. A slightly taller footer is the cheaper
-     * trade, and the extra spacing reads better on mobile anyway.
-     */
-    padding-block: 10px;
+    /* Keeps every row past the 24px minimum tap target without a negative
+       margin, which would overlap the link above it. */
+    padding-block: 7px;
   }
 
-  .links a:hover {
+  .group a:hover {
     color: var(--ink);
+  }
+
+  .line {
+    margin-top: 30px;
+    color: var(--ink-faint);
   }
 </style>

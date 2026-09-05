@@ -1,0 +1,129 @@
+---
+import TextPage from "../layouts/TextPage.astro";
+import { CONTACT_EMAIL, GOVERNING_LAW, LEGAL_UPDATED, RETENTION_DAYS } from "../lib/site.ts";
+---
+
+<TextPage
+  title="Terms & Conditions — The Santa Picker"
+  description="The terms for using The Santa Picker: a free Secret Santa generator with no accounts, link-based access, and exchanges that delete themselves after 90 days."
+  heading="Terms & conditions"
+  standfirst="Plain terms for a free tool. Using the site means you're happy with what's below."
+  updated={LEGAL_UPDATED}
+>
+  <h2>What this service is</h2>
+
+  <p>
+    The Santa Picker draws Secret Santa names and gives each participant a private link to
+    their match. It's free, needs no account, and is offered as-is. There is no paid tier,
+    no contract, and nothing to cancel.
+  </p>
+
+  <h2>Links are your responsibility</h2>
+
+  <p>
+    Because there are no accounts, the links <em>are</em> the access control. Whoever holds a
+    link can use it. That means:
+  </p>
+
+  <ul>
+    <li>
+      <strong>Send each person their own link privately.</strong> Posting the list into a
+      group chat lets everyone open everyone else's page, which ends the surprise for the
+      whole group.
+    </li>
+    <li>
+      <strong>Keep your organizer link.</strong> It's the only way back to the exchange. We
+      can email it to you if you gave us an address; if you didn't, we have no way to prove
+      the exchange is yours and cannot recover it for you.
+    </li>
+    <li>
+      We can't tell whether the person opening a link is the person you sent it to.
+    </li>
+  </ul>
+
+  <h2>What you agree not to do</h2>
+
+  <ul>
+    <li>
+      Don't put anything unlawful, abusive, or harassing into names, notes or wishlists.
+      Other people read those.
+    </li>
+    <li>
+      Don't use the email feature to send mail to people who haven't agreed to take part.
+      It exists to deliver links to your own group, not to reach strangers.
+    </li>
+    <li>
+      Don't attempt to guess links, scrape the site, or interfere with it — including by
+      automating draws. Abuse limits are in place and will stop you.
+    </li>
+    <li>
+      Don't use the site to do anything illegal where you live.
+    </li>
+  </ul>
+
+  <p>
+    We may remove an exchange that breaks these rules, without notice. In practice this
+    almost never happens, and it isn't something a normal group needs to think about.
+  </p>
+
+  <h2>This is not storage</h2>
+
+  <p>
+    Every exchange is deleted {RETENTION_DAYS} days after it's created. That's a deliberate
+    privacy feature, not a limitation to work around — but it does mean the site is not a
+    place to keep anything you want to look at later. If you need a record of who had whom,
+    keep your own copy before it expires.
+  </p>
+
+  <h2>Availability</h2>
+
+  <p>
+    We try to keep the site up and correct, but it's provided without any warranty. We don't
+    promise it will always be available, that a draw will be free of faults, or that data
+    won't be lost through an outage or an error. If the site were to shut down, exchanges in
+    progress would go with it.
+  </p>
+
+  <h2>Limits of our liability</h2>
+
+  <p>
+    To the fullest extent the law allows, we aren't liable for any loss arising from your
+    use of the site — including a spoiled surprise, a link that reached the wrong person, an
+    email that didn't arrive, or an exchange that was deleted. It's a free tool for a party
+    game, and it's used on that basis.
+  </p>
+
+  <p>
+    Nothing here limits liability that cannot be limited by law.
+  </p>
+
+  <h2>Ads and third parties</h2>
+
+  <p>
+    The site carries advertising, which is what pays for running it, and uses analytics to
+    understand how it's used. Ads and links may take you to sites we don't control and
+    aren't responsible for. The <a href="/privacy">privacy policy</a> explains what those
+    services collect.
+  </p>
+
+  <h2>Changes</h2>
+
+  <p>
+    These terms may change as the tool does. The date at the top shows when they last did.
+    Continuing to use the site after a change means you accept the updated version.
+  </p>
+
+  <h2>Governing law</h2>
+
+  <p>
+    These terms are governed by the laws of {GOVERNING_LAW}, and the courts of {GOVERNING_LAW}
+    have jurisdiction over any dispute arising from them.
+  </p>
+
+  <div class="aside">
+    <p>
+      Anything unclear here is worth asking about rather than guessing:
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+  </div>
+</TextPage>

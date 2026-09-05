@@ -1,0 +1,213 @@
+---
+import TextPage from "../layouts/TextPage.astro";
+import { CONTACT_EMAIL, LEGAL_UPDATED, RETENTION_DAYS, SENDER_EMAIL } from "../lib/site.ts";
+
+/**
+ * Written against what the code actually does, field by field — the tables in
+ * migrations/, the third parties in lib/email.ts and the rate-limit key in
+ * lib/rate/guard.ts. If any of those change, this page changes with them.
+ */
+---
+
+<TextPage
+  title="Privacy Policy — The Santa Picker"
+  description="What The Santa Picker stores, why, who it's shared with, and when it's deleted. No accounts, and every exchange erases itself after 90 days."
+  heading="Privacy policy"
+  standfirst="There are no accounts here, so there is far less to explain than usual. This page says exactly what gets stored, who else sees it, and when it disappears."
+  updated={LEGAL_UPDATED}
+>
+  <h2>The short version</h2>
+
+  <p>
+    You never make an account. We never ask for a password, a phone number, or a payment
+    method. The names you type are held only for as long as the exchange lives, and every
+    exchange deletes itself {RETENTION_DAYS} days after it was created — automatically, whether
+    you remember to or not.
+  </p>
+
+  <h2>What we store</h2>
+
+  <p>
+    Only what the tool needs to run your draw. When you create an exchange, we save:
+  </p>
+
+  <ul>
+    <li>
+      <strong>Each participant's name</strong>, exactly as you typed it, and their place in
+      the draw.
+    </li>
+    <li>
+      <strong>Who is gifting whom</strong>, stored as positions in a list rather than as
+      names or links, so a query that reads it can't hand anyone a private page.
+    </li>
+    <li>
+      <strong>The details you set</strong> — group name, budget and currency, exchange date,
+      reveal time, and any note you write for the group.
+    </li>
+    <li>
+      <strong>Exclusion rules</strong>, the pairs you've marked as not allowed to draw each
+      other.
+    </li>
+    <li>
+      <strong>Wishlists</strong>, if a participant writes one on their own page.
+    </li>
+    <li>
+      <strong>Email addresses, only when given.</strong> Yours, if you asked for your
+      organizer link to be emailed. A participant's, only if you added one so their link
+      could be sent to them. Neither is required to use the site.
+    </li>
+    <li>
+      <strong>Two timestamps per person</strong> — when they first opened their link, and
+      when they first revealed their match. This is what powers the "opened / not opened"
+      column on your organizer page. It records <em>that</em> someone looked, never what
+      they saw.
+    </li>
+  </ul>
+
+  <h3>What we deliberately don't store</h3>
+
+  <ul>
+    <li>No accounts, passwords, or profiles — there is nothing to log in to.</li>
+    <li>No payment details. The site is free and there is nothing to buy.</li>
+    <li>
+      No visitor IP addresses in our database. Your IP is used momentarily to apply
+      abuse limits — so one script can't run ten thousand draws — and is not written
+      down.
+    </li>
+  </ul>
+
+  <h2>Links are the whole security model</h2>
+
+  <p>
+    Instead of accounts, everyone gets a long, unguessable link. A participant's link opens
+    their match. The organizer's link manages the exchange. There is no other credential,
+    which has one consequence worth stating plainly:
+  </p>
+
+  <p>
+    <strong>Anyone holding a link can use it.</strong> Send each person their own link
+    privately — one at a time, not into a group chat where everyone can open everyone
+    else's. We can't tell a participant apart from someone they forwarded their link to.
+  </p>
+
+  <p>
+    The trade-off is that your organizer page can't see the pairings either. That isn't a
+    display choice; the queries behind that page never select the matches at all.
+  </p>
+
+  <h2>When it gets deleted</h2>
+
+  <p>
+    Every exchange carries an expiry date set to {RETENTION_DAYS} days after it was created. A
+    scheduled job runs nightly and deletes everything past that date — the event, every
+    participant, their names, emails, wishlists and links. Nothing is archived, and there is
+    no separate backup we keep afterwards.
+  </p>
+
+  <p>
+    You don't have to wait. The <strong>Delete this exchange</strong> button on your
+    organizer page removes it immediately, and every private link stops working the moment
+    you confirm.
+  </p>
+
+  <h2>Who else sees your data</h2>
+
+  <p>
+    A handful of services make the site work. None of them are sent your data to use for
+    their own purposes.
+  </p>
+
+  <h3>Cloudflare</h3>
+  <p>
+    Hosts the site and stores the database. Like any web host, it processes the technical
+    details of requests — including IP addresses — to serve pages and block abuse.
+  </p>
+
+  <h3>Resend</h3>
+  <p>
+    Delivers the optional emails. It only ever receives an address you gave us and the
+    message being sent. Those messages contain a link and never a match: your giftee's name
+    is not in any email we send, so a lock-screen preview or a forwarded message can't spoil
+    the surprise. Mail comes from <code>{SENDER_EMAIL}</code>.
+  </p>
+
+  <h3>Google Analytics</h3>
+  <p>
+    Tells us how many people use the site and which pages they land on, so we know what to
+    fix. It sets its own cookies and collects usage data such as approximate location,
+    device and browser. We look at totals, not individuals.
+  </p>
+
+  <h3>Google AdSense</h3>
+  <p>
+    Serves the ads that pay for running the site. Google and its partners use cookies to
+    show ads, and may show ads based on your prior visits to this or other websites. You can
+    opt out of personalised advertising in your
+    <a
+      href="https://adssettings.google.com/"
+      target="_blank"
+      rel="noopener noreferrer nofollow">Google Ads Settings</a
+    >, and read how Google handles this data in
+    <a
+      href="https://policies.google.com/technologies/partner-sites"
+      target="_blank"
+      rel="noopener noreferrer nofollow"
+      >How Google uses information from sites that use its services</a
+    >.
+  </p>
+
+  <h2>Cookies and what's stored in your browser</h2>
+
+  <p>
+    The tool itself sets no cookies — there are no sessions and nothing to sign in to.
+    Google Analytics and AdSense do set cookies, as described above.
+  </p>
+
+  <p>
+    Two small things are kept in your own browser and never sent to us: the draft of an
+    exchange you're part-way through creating, so a refresh doesn't lose your list of names,
+    and a short note after you add or remove someone. Clearing your browser data removes
+    both.
+  </p>
+
+  <h2>Children</h2>
+
+  <p>
+    Family exchanges often include children, and a parent adding a child's first name to a
+    list is expected and fine. The site isn't directed at children as users, and we ask that
+    people under 13 don't set up exchanges themselves.
+  </p>
+
+  <h2>Your choices</h2>
+
+  <ul>
+    <li>
+      <strong>Use it without an email.</strong> Every feature except emailing links works
+      with no address at all.
+    </li>
+    <li>
+      <strong>Delete it whenever you like</strong>, from your organizer page, effective
+      immediately.
+    </li>
+    <li>
+      <strong>Ask us.</strong> If you want something removed and can't reach the organizer
+      page, write to us and tell us enough to identify the exchange.
+    </li>
+  </ul>
+
+  <h2>Changes to this policy</h2>
+
+  <p>
+    If what we collect changes, this page changes with it and the date at the top moves. We
+    won't quietly start collecting something new and leave this text describing the old
+    behaviour.
+  </p>
+
+  <div class="aside">
+    <p>
+      Questions about any of this: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      If you've lost your organizer link, the <a href="/recover">recovery page</a> is faster
+      than writing to us.
+    </p>
+  </div>
+</TextPage>

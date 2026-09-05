@@ -63,7 +63,14 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <Font cssVariable="--font-geist" preload />
     <Font cssVariable="--font-geist-mono" />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* Generated set — order matters: browsers take the first format they support. */}
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="SecretSanta" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {/* Tints the browser chrome on Android to the page background. */}
     <meta name="theme-color" content="#F2EADB" />
 
     {

@@ -1,0 +1,157 @@
+---
+/**
+ * Shared shell for the four standing pages — about, privacy, terms, contact.
+ *
+ * They are all one column of prose with the same typography, so the styles live
+ * here once. Each page supplies only its content, which keeps four documents
+ * that have to look identical from drifting apart.
+ *
+ * Prerendered like the rest of the static site; nothing here touches the
+ * database.
+ */
+import Layout from "./Layout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  /** One line under the h1 saying what the page is for. */
+  standfirst?: string;
+  /** Only the legal pages carry a date; About and Contact don't need one. */
+  updated?: string;
+}
+
+const { title, description, heading, standfirst, updated } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+  <article class="page doc">
+    <header class="head">
+      <h1>{heading}</h1>
+      {standfirst && <p class="standfirst">{standfirst}</p>}
+      {updated && <p class="mono updated">Last updated · {updated}</p>}
+    </header>
+
+    <div class="body">
+      <slot />
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .doc {
+    max-width: 720px;
+    margin-inline: auto;
+    padding-top: clamp(28px, 6vw, 56px);
+  }
+
+  h1 {
+    font-size: clamp(30px, 5vw, 44px);
+  }
+
+  .standfirst {
+    margin-top: 12px;
+    color: var(--ink-muted);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .updated {
+    margin-top: 14px;
+    color: var(--ink-faint);
+    /* A date is short enough to stay on one line at 320px. */
+    white-space: nowrap;
+  }
+
+  .head {
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /*
+   * Global rather than scoped: the content comes through <slot />, so it is
+   * compiled in the child page and never receives this component's scoping
+   * attribute. Namespaced under .doc so nothing escapes.
+   */
+</style>
+
+<style is:global>
+  .doc .body > h2 {
+    margin-top: 34px;
+    font-size: clamp(20px, 2.8vw, 24px);
+  }
+
+  .doc .body > h3 {
+    margin-top: 24px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .doc .body p {
+    margin-top: 14px;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  .doc .body ul {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  .doc .body li {
+    position: relative;
+    padding-left: 22px;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .doc .body li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 11px;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--gold-500);
+  }
+
+  .doc .body strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .doc .body a {
+    color: var(--green-700);
+  }
+
+  /* Long addresses and URLs must not push the column sideways on a phone. */
+  .doc .body a[href^="mailto:"],
+  .doc .body code {
+    overflow-wrap: anywhere;
+  }
+
+  .doc .body code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+
+  /* A quiet closing block — used for the "who runs this" note and similar. */
+  .doc .body .aside {
+    margin-top: 30px;
+    padding: 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-card);
+  }
+
+  .doc .body .aside p:first-child {
+    margin-top: 0;
+  }
+</style>

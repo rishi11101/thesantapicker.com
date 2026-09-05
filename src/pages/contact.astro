@@ -1,0 +1,75 @@
+---
+import TextPage from "../layouts/TextPage.astro";
+import { CONTACT_EMAIL, RETENTION_DAYS } from "../lib/site.ts";
+
+/**
+ * No form on purpose. A form here would need its own endpoint, its own rate
+ * limiting and its own spam handling, and would land in the same inbox a mailto
+ * reaches anyway. The more useful thing is routing the three questions people
+ * actually write in with to the pages that answer them instantly.
+ */
+---
+
+<TextPage
+  title="Contact — The Santa Picker"
+  description="Get in touch about The Santa Picker, or find the fastest answer to a lost organizer link, a broken reveal link, or deleting an exchange."
+  heading="Contact"
+  standfirst="Write to us any time. Before you do, three things are faster to fix yourself — they're the reasons most people get in touch."
+>
+  <h2>Try this first</h2>
+
+  <h3>You've lost your organizer link</h3>
+  <p>
+    If you gave an email address when you created the exchange, the
+    <a href="/recover">recovery page</a> will send it back to you straight away. If you
+    didn't, we have no way to prove the exchange is yours, and writing to us won't change
+    that — the honest answer is to start a new draw.
+  </p>
+
+  <h3>A link says it doesn't work</h3>
+  <p>
+    Usually one of three things: the link was cut short when it was pasted, the organizer
+    deleted the exchange, or it passed its {RETENTION_DAYS}-day expiry and erased itself.
+    Check you copied the whole link first — chat apps break long ones across lines.
+  </p>
+
+  <h3>You want an exchange deleted</h3>
+  <p>
+    Your organizer page has a <strong>Delete this exchange</strong> button. It takes effect
+    immediately and every private link stops working at once. That's faster than we can
+    reply, and you don't need us to do it.
+  </p>
+
+  <h2>Write to us</h2>
+
+  <p>
+    For anything else — a bug, a feature that would obviously help, a question about
+    <a href="/privacy">what we store</a>, a press or partnership enquiry:
+  </p>
+
+  <p>
+    <strong><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></strong>
+  </p>
+
+  <p>
+    It helps to include what you were doing, what you expected, and what happened instead. If
+    it's about a specific exchange, tell us the group name and roughly when you created it —
+    please don't paste anyone's private reveal link into an email, including your own.
+  </p>
+
+  <h2>What to expect</h2>
+
+  <p>
+    This is a small independent project rather than a company with a support team, so replies
+    can take a few days, and longer in December when the site is busiest. Every message is
+    read. Bug reports go to the top of the pile — if something is broken for you, it's
+    usually broken for other people too.
+  </p>
+
+  <div class="aside">
+    <p>
+      One thing we can't help with: telling you who drew your name. We can't see it either —
+      the pairings aren't visible to us or to your organizer, which is rather the point.
+    </p>
+  </div>
+</TextPage>
