@@ -1,6 +1,6 @@
 ---
 import TextPage from "../layouts/TextPage.astro";
-import { CONTACT_EMAIL, LEGAL_UPDATED, RETENTION_DAYS, SENDER_EMAIL } from "../lib/site.ts";
+import { CONTACT_EMAIL, RETENTION_DAYS, SENDER_EMAIL } from "../lib/site.ts";
 
 /**
  * Written against what the code actually does, field by field — the tables in
@@ -14,7 +14,7 @@ import { CONTACT_EMAIL, LEGAL_UPDATED, RETENTION_DAYS, SENDER_EMAIL } from "../l
   description="What The Santa Picker stores, why, who it's shared with, and when it's deleted. No accounts, and every exchange erases itself after 90 days."
   heading="Privacy policy"
   standfirst="There are no accounts here, so there is far less to explain than usual. This page says exactly what gets stored, who else sees it, and when it disappears."
-  updated={LEGAL_UPDATED}
+  updated="12 December 2026"
 >
   <h2>The short version</h2>
 
@@ -161,6 +161,12 @@ import { CONTACT_EMAIL, LEGAL_UPDATED, RETENTION_DAYS, SENDER_EMAIL } from "../l
   <p>
     The tool itself sets no cookies — there are no sessions and nothing to sign in to.
     Google Analytics and AdSense do set cookies, as described above.
+  </p>
+
+  <p>
+    After you reveal your match, you can follow a gift link to Amazon. These are affiliate
+    links, and we may earn a commission on qualifying purchases. If you follow one, Amazon
+    may use cookies or other tracking to attribute purchases to this site.
   </p>
 
   <p>

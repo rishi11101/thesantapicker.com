@@ -50,6 +50,29 @@ const exchange = row.exchange_date
       year: "numeric",
     })
   : null;
+
+const giftCategories = [
+  {
+    label: "Gifts under $25",
+    href: "https://www.amazon.com/s?k=secret+santa+gifts+under+25%24+dollars&crid=16EUX4XL8XKW6&sprefix=secret+santa+gifts+under+25%24+%2Caps%2C585&linkCode=ll2&tag=thesantapicke-20&linkId=ab2e78cf36db34808e906fd01e655b76&language=en_US&ref_=as_li_ss_tl",
+  },
+  {
+    label: "Gifts under $50",
+    href: "https://www.amazon.com/s?k=secret+santa+gifts+under+50%24+dollars&crid=MNPCYRGZWN5M&sprefix=secret+santa+gifts+under+50%24+dollars%2Caps%2C523&linkCode=ll2&tag=thesantapicke-20&linkId=62dc9b818b0a320c498afec4a6c41a52&language=en_US&ref_=as_li_ss_tl",
+  },
+  {
+    label: "Actually useful gifts",
+    href: "https://www.amazon.com/s?k=actually+useful+gifts+for+secret+santa&crid=26DCWC2CFDZKA&sprefix=actually+useful+gifts+for+secret+san%2Caps%2C461&linkCode=ll2&tag=thesantapicke-20&linkId=5ff2a939a3bc12b5da30379e86d3ba0f&language=en_US&ref_=as_li_ss_tl",
+  },
+  {
+    label: "Funny gifts",
+    href: "https://www.amazon.com/s?k=funny+gifts+for+secret+santa&crid=TI41ZU4P8TNL&sprefix=funny+gifts+for+secret+santa%2Caps%2C451&linkCode=ll2&tag=thesantapicke-20&linkId=b7748879399c7c118f77e9d39458f259&language=en_US&ref_=as_li_ss_tl",
+  },
+  {
+    label: "Gifts for coworkers",
+    href: "https://www.amazon.com/s?k=secret+santa+gifts+for+coworkers&crid=TFQKG278JOPX&sprefix=secret+santa+gifts+for+co%2Caps%2C460&linkCode=ll2&tag=thesantapicke-20&linkId=c99544b6f5b3e5aea7bb7cdbc88772d5&language=en_US&ref_=as_li_ss_tl",
+  },
+];
 ---
 
 <Layout
@@ -107,6 +130,21 @@ const exchange = row.exchange_date
         </div>
 
         <button class="ghost" type="button" data-hide>Hide it again</button>
+
+        <section class="gift-ideas" aria-labelledby="gift-ideas-title">
+          <h2 id="gift-ideas-title">Now find the perfect gift! 🎁</h2>
+          <p class="help">Discover Secret Santa gift ideas on Amazon.</p>
+          <ul>
+            {giftCategories.map(({ label, href }) => (
+              <li>
+                <a href={href} target="_blank" rel="sponsored noopener" referrerpolicy="origin">
+                  <span>{label}<span class="gift-arrow" aria-hidden="true">&nbsp;↗︎</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="gift-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>
+        </section>
       </div>
 
       <p class="error" data-reveal-error role="alert" hidden></p>
@@ -340,6 +378,90 @@ const exchange = row.exchange_date
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
+  }
+
+  .gift-ideas {
+    container-type: inline-size;
+    width: 100%;
+    border-top: 1px solid var(--hairline);
+    padding-top: 16px;
+  }
+
+  .gift-ideas h2,
+  .gift-ideas .help {
+    margin-inline: -8px;
+  }
+
+  .gift-ideas h2 {
+    font-size: clamp(1rem, 4.5vw, 1.1875rem);
+    line-height: 1.25;
+  }
+
+  .gift-ideas .help {
+    font-size: clamp(0.78125rem, 3.4vw, 0.875rem);
+  }
+
+  .gift-ideas ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gift-ideas li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  @container (max-width: 14rem) {
+    .gift-ideas ul {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .gift-ideas a {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-field);
+    border-radius: var(--r-chip);
+    background: var(--bg-raised);
+    color: var(--green-900);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .gift-ideas a:hover,
+  .gift-ideas a:focus-visible {
+    background: var(--fill-neutral-hover);
+  }
+
+  .gift-arrow {
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+
+  .gift-ideas li:first-child a {
+    background: var(--green-900);
+    color: white;
+    font-weight: 600;
+  }
+
+  .gift-ideas li:first-child a:is(:hover, :focus-visible) {
+    background: var(--green-700);
+  }
+
+  .gift-disclosure {
+    margin-top: 10px;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    line-height: 1.45;
   }
 
   .error {
